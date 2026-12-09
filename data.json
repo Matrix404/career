@@ -15,52 +15,92 @@
     {
       "year": 2017,
       "sqft": 64595,
-      "projects": 23
+      "projects": 23,
+      "single": 15,
+      "semi": 8,
+      "townhouse": 0,
+      "midrise": 0
     },
     {
       "year": 2018,
       "sqft": 226883,
-      "projects": 79
+      "projects": 79,
+      "single": 72,
+      "semi": 5,
+      "townhouse": 2,
+      "midrise": 0
     },
     {
       "year": 2019,
       "sqft": 132594,
-      "projects": 34
+      "projects": 34,
+      "single": 26,
+      "semi": 3,
+      "townhouse": 5,
+      "midrise": 0
     },
     {
       "year": 2020,
       "sqft": 235758,
-      "projects": 46
+      "projects": 46,
+      "single": 34,
+      "semi": 2,
+      "townhouse": 10,
+      "midrise": 0
     },
     {
       "year": 2021,
       "sqft": 315088,
-      "projects": 67
+      "projects": 67,
+      "single": 36,
+      "semi": 4,
+      "townhouse": 27,
+      "midrise": 0
     },
     {
       "year": 2022,
       "sqft": 285759,
-      "projects": 89
+      "projects": 89,
+      "single": 76,
+      "semi": 1,
+      "townhouse": 12,
+      "midrise": 0
     },
     {
       "year": 2023,
       "sqft": 192435,
-      "projects": 25
+      "projects": 25,
+      "single": 11,
+      "semi": 0,
+      "townhouse": 14,
+      "midrise": 0
     },
     {
       "year": 2024,
       "sqft": 200115,
-      "projects": 25
+      "projects": 25,
+      "single": 13,
+      "semi": 0,
+      "townhouse": 12,
+      "midrise": 0
     },
     {
       "year": 2025,
       "sqft": 115683,
-      "projects": 28
+      "projects": 28,
+      "single": 23,
+      "semi": 0,
+      "townhouse": 5,
+      "midrise": 0
     },
     {
       "year": 2026,
       "sqft": 184716,
-      "projects": 32
+      "projects": 32,
+      "single": 29,
+      "semi": 0,
+      "townhouse": 2,
+      "midrise": 1
     }
   ],
   "by_category": [
