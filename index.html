@@ -110,14 +110,14 @@
   </section>
 
   <section id="projects">
-    <p class="eyebrow">Projects designed and delivered</p>
+    <p class="eyebrow">Projects designed and coordinated</p>
     <p class="big" data-k="combined" data-f="int">—</p>
-    <p class="line" id="proj-line"><b data-k="designed" data-f="int">—</b> model types designed and <b data-k="projects" data-f="int">—</b> projects delivered.</p>
+    <p class="line" id="proj-line"><b data-k="designed" data-f="int">—</b> model types designed and <b data-k="projects" data-f="int">—</b> projects coordinated.</p>
     <div class="chart" id="chart-year"></div>
   </section>
 
   <section id="types">
-    <p class="eyebrow">What I built</p>
+    <p class="eyebrow">What I delivered</p>
     <p class="big" data-k="sqft" data-f="short">—</p>
     <p class="line">square feet delivered, from a <b id="range-min">—</b> sq ft studio to a <b id="range-max">—</b> sq ft custom home, and one six-storey building.</p>
     <div class="split" id="split" role="img"></div>
@@ -173,18 +173,18 @@
   let climbPlayed = false;
   const motionOK = () => window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
   function yearChart(el, rows) {
-    const width = Math.max(280, el.clientWidth), height = 240, m = { top: 28, bottom: 30 };
+    const width = Math.max(280, el.clientWidth), height = width < 480 ? 300 : 340, m = { top: 26, bottom: 30 };
     const svg = d3.create('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('height', height)
-      .attr('role', 'img').attr('aria-label', 'Running total of projects designed and delivered, building up year by year to ' + fInt(d3.sum(rows, (r) => r.total)));
+      .attr('role', 'img').attr('aria-label', 'Running total of projects designed and coordinated, building up year by year to ' + fInt(d3.sum(rows, (r) => r.total)));
     el.replaceChildren(svg.node());
     let run = 0;
     const data = rows.map((r) => { const prev = run; run += r.total; return { ...r, prev, cum: run }; });
-    const x = d3.scaleBand().domain(data.map((r) => r.year)).range([0, width]).paddingInner(0.55).paddingOuter(0);
-    const y = d3.scaleLinear().domain([0, run * 1.08]).range([height - m.bottom, m.top]);
+    const x = d3.scaleBand().domain(data.map((r) => r.year)).range([0, width]).paddingInner(0.32).paddingOuter(0);
+    const y = d3.scaleLinear().domain([0, run]).range([height - m.bottom, m.top]);
     const tip = tipFor(el);
     const accent = css('--accent');
     const g = svg.append('g').selectAll('g').data(data).join('g')
-      .on('pointermove', (ev, r) => tip.show([r.year + ' · +' + fInt(r.total) + ' this year', fInt(r.designed) + ' designed · ' + fInt(r.projects) + ' delivered', fInt(r.cum) + ' in total'], ev))
+      .on('pointermove', (ev, r) => tip.show([r.year + ' · +' + fInt(r.total) + ' this year', fInt(r.designed) + ' designed · ' + fInt(r.projects) + ' coordinated', fInt(r.cum) + ' in total'], ev))
       .on('pointerleave', () => tip.hide());
     const base = g.append('rect').attr('x', (r) => x(r.year)).attr('width', x.bandwidth())
       .attr('fill', accent).attr('fill-opacity', 0.3).attr('y', (r) => y(r.prev)).attr('height', (r) => y(0) - y(r.prev));
