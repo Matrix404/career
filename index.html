@@ -63,6 +63,17 @@
   .pair .big { font-size: clamp(56px, 13cqi, 150px); }
   .pair-l { margin: 8px 0 0; font-size: 17px; color: var(--muted); }
   .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; width: 100%; max-width: 980px; margin-top: 28px; text-align: left; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 24px 22px; display: flex; flex-direction: column; gap: 6px; }
+  .card .n { font-weight: 700; font-size: clamp(44px, 6cqi, 64px); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .card .t { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
+  .card .row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); padding: 6px 0; border-top: 1px solid var(--line); }
+  .card .row b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .card .share { margin-top: auto; padding-top: 12px; font-size: 13px; color: var(--muted); }
+  .card .meter { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 6px; }
+  .card .meter i { display: block; height: 100%; border-radius: 3px; background: var(--bar); }
+  .card .meter i.top { background: var(--accent); }
+  .card .kinds { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
   .also { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
   footer { text-align: center; color: var(--muted); font-size: 13px; padding: 32px 0 48px; }
   @media (prefers-reduced-motion: no-preference) {
@@ -95,7 +106,8 @@
 
   <section id="types">
     <p class="eyebrow">What I built</p>
-    <div class="grid" id="types-grid"></div>
+    <p class="line">From a <b id="range-min">—</b> sq ft studio to a <b id="range-max">—</b> sq ft custom home, and one six-storey building.</p>
+    <div class="cards" id="types-grid"></div>
   </section>
 
   <section id="builders">
@@ -241,12 +253,23 @@
     text('busy-year', String(busy.year));
     text('busy-n', fInt(busy.total));
 
-    const labels = { Single: 'Singles', Townhouse: 'Townhouses', Semi: 'Semis', 'Mid-Rise': 'Mid-rise' };
+    text('range-min', fInt(data.range.min));
+    text('range-max', fInt(data.range.max));
+    const labels = { Single: 'Singles', Semi: 'Semis', Townhouse: 'Townhouses', 'Mid-Rise': 'Mid-rise' };
+    const topShare = d3.max(data.by_category, (c) => c.share);
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const row = (k, v) => { const r = el('div', 'row'); r.append(el('span', null, k), el('b', null, v)); return r; };
     document.getElementById('types-grid').replaceChildren(...data.by_category.map((c) => {
-      const d = document.createElement('div');
-      const n = document.createElement('div'); n.className = 'stat-n'; n.textContent = fInt(c.projects);
-      const l = document.createElement('div'); l.className = 'stat-l'; l.textContent = labels[c.name] || c.name;
-      d.append(n, l); return d;
+      const card = el('div', 'card');
+      card.append(el('div', 'n', fInt(c.projects)), el('div', 't', labels[c.name] || c.name));
+      card.append(row('Model types designed', fInt(c.models)));
+      card.append(row(c.name === 'Mid-Rise' ? 'Building size' : 'Size per ' + (c.name === 'Townhouse' ? 'unit' : 'home'), c.min_sqft === c.max_sqft ? fInt(c.min_sqft) + ' sq ft' : fInt(c.min_sqft) + '–' + fInt(c.max_sqft) + ' sq ft'));
+      card.append(row('Storeys', c.storeys));
+      if (c.kinds) card.append(el('div', 'kinds', c.kinds.filter((k) => k[1]).map((k) => fInt(k[1]) + ' ' + k[0].toLowerCase()).join(' · ')));
+      const s = el('div', 'share', c.share + '% of total sq ft');
+      const m = el('div', 'meter'); const i = el('i', c.share === topShare ? 'top' : null); i.style.width = Math.max(2, c.share) + '%'; m.append(i);
+      s.append(m); card.append(s);
+      return card;
     }));
 
     const draw = () => {

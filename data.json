@@ -129,19 +129,61 @@
   "by_category": [
     {
       "name": "Single",
-      "projects": 335
+      "projects": 335,
+      "sqft": 797902,
+      "share": 41,
+      "models": 116,
+      "min_sqft": 1208,
+      "max_sqft": 5234,
+      "storeys": "1\u20132"
     },
     {
       "name": "Semi",
-      "projects": 23
+      "projects": 23,
+      "sqft": 89015,
+      "share": 5,
+      "models": 33,
+      "min_sqft": 1454,
+      "max_sqft": 2305,
+      "storeys": "2"
     },
     {
       "name": "Townhouse",
-      "projects": 89
+      "projects": 89,
+      "sqft": 1032392,
+      "share": 53,
+      "models": 131,
+      "min_sqft": 403,
+      "max_sqft": 2741,
+      "storeys": "2\u20133",
+      "kinds": [
+        [
+          "Standard",
+          54
+        ],
+        [
+          "Back-to-back",
+          19
+        ],
+        [
+          "Rear-lane",
+          9
+        ],
+        [
+          "Stacked",
+          7
+        ]
+      ]
     },
     {
       "name": "Mid-Rise",
-      "projects": 1
+      "projects": 1,
+      "sqft": 34319,
+      "share": 2,
+      "models": 1,
+      "min_sqft": 34319,
+      "max_sqft": 34319,
+      "storeys": "6"
     }
   ],
   "builders": [
@@ -417,5 +459,9 @@
         "end"
       ]
     }
-  ]
+  ],
+  "range": {
+    "min": 403,
+    "max": 5234
+  }
 }
