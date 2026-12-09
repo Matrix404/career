@@ -8,12 +8,12 @@
 <style>
   :root {
     --bg: #fbfbfd; --fg: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea;
-    --bar: #d2d2d7; --accent: #0071e3; --panel: #ffffff; --water: #dcebf7; --water-text: #7ea7c9; --us: #f0f0f3;
+    --bar: #d2d2d7; --accent: #FFA500; --accent-text: #B86E00; --panel: #ffffff; --water: #dcebf7; --water-text: #7ea7c9; --us: #f0f0f3;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #000; --fg: #f5f5f7; --muted: #a1a1a6; --line: #2c2c2e; --bar: #3a3a3c; --accent: #2997ff; --panel: #1c1c1e; --water: #0f2233; --water-text: #4f7ea6; --us: #141416; }
+    :root { --bg: #000; --fg: #f5f5f7; --muted: #a1a1a6; --line: #2c2c2e; --bar: #3a3a3c; --accent: #FFA500; --accent-text: #FFB833; --panel: #1c1c1e; --water: #0f2233; --water-text: #4f7ea6; --us: #141416; }
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -26,7 +26,7 @@
   .title { font-weight: 700; font-size: clamp(44px, 10cqi, 112px); line-height: 1.02; letter-spacing: -0.035em; margin: 0; }
   .line { font-size: clamp(18px, 2.6cqi, 26px); color: var(--muted); max-width: 30em; margin: 0; line-height: 1.45; }
   .line b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .line b.accent, .accent { color: var(--accent); }
+  .line b.accent, .accent { color: var(--accent-text); }
   .chart { position: relative; width: 100%; max-width: 780px; margin-top: 28px; text-align: left; }
   .chart svg { display: block; width: 100%; overflow: visible; }
   .chart text { font-size: 13px; fill: var(--muted); font-family: var(--sans); }
@@ -237,7 +237,7 @@
     }));
     text('updated', fDate(data.updated));
 
-    const labels = { Single: 'Singles', Townhouse: 'Townhouse blocks', Semi: 'Semis', 'Mid-Rise': 'Mid-rise' };
+    const labels = { Single: 'Singles', Townhouse: 'Townhouses', Semi: 'Semis', 'Mid-Rise': 'Mid-rise' };
     document.getElementById('types-grid').replaceChildren(...data.by_category.map((c) => {
       const d = document.createElement('div');
       const n = document.createElement('div'); n.className = 'stat-n'; n.textContent = fInt(c.projects);
