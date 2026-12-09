@@ -8,12 +8,12 @@
 <style>
   :root {
     --bg: #fbfbfd; --fg: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea;
-    --bar: #d2d2d7; --accent: #0071e3; --panel: #ffffff;
+    --bar: #d2d2d7; --accent: #0071e3; --panel: #ffffff; --water: #dcebf7; --water-text: #7ea7c9; --us: #f0f0f3;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #000; --fg: #f5f5f7; --muted: #a1a1a6; --line: #2c2c2e; --bar: #3a3a3c; --accent: #2997ff; --panel: #1c1c1e; }
+    :root { --bg: #000; --fg: #f5f5f7; --muted: #a1a1a6; --line: #2c2c2e; --bar: #3a3a3c; --accent: #2997ff; --panel: #1c1c1e; --water: #0f2233; --water-text: #4f7ea6; --us: #141416; }
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -44,6 +44,22 @@
   .num { text-align: right; }
   .names { list-style: none; padding: 0; margin: 28px 0 0; max-width: 820px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 14px; }
   .names li { font-size: clamp(16px, 2.2cqi, 20px); padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); }
+  .map { position: relative; width: 100%; max-width: 900px; margin-top: 28px; }
+  .map svg { display: block; width: 100%; height: auto; }
+  .map .land { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
+  .map .us { fill: var(--us); stroke: var(--line); stroke-width: 1; }
+  .map .lake { fill: var(--water); stroke: none; }
+  .map .lake-name { font-size: 12px; font-style: italic; letter-spacing: 0.08em; fill: var(--water-text); }
+  .map .pin { fill: var(--accent); fill-opacity: .85; stroke: var(--bg); stroke-width: 2; }
+  .map .pin.small { fill-opacity: .7; }
+  .map .label { font-size: 13px; fill: var(--fg); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+  .map .label.big { font-size: 15px; font-weight: 600; }
+  .map .label.small { fill: var(--muted); font-size: 12px; }
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .dot { display: inline-block; border-radius: 50%; background: var(--accent); opacity: .85; }
+  .dot.big { width: 22px; height: 22px; } .dot.mid { width: 14px; height: 14px; } .dot.small { width: 8px; height: 8px; opacity: .7; }
+  .also { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
   footer { text-align: center; color: var(--muted); font-size: 13px; padding: 32px 0 48px; }
   @media (prefers-reduced-motion: no-preference) {
     .anim section > * { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
@@ -91,8 +107,14 @@
   <section id="places">
     <p class="eyebrow">Where</p>
     <p class="big" data-k="locations">—</p>
-    <p class="line">towns and cities, led by <b id="top-place">—</b> with <b id="top-place-n">—</b> projects.</p>
-    <div class="chart" id="chart-places"></div>
+    <p class="line">towns and cities across southern Ontario.</p>
+    <div class="map" id="map"></div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="dot big"></i>50+ projects</span>
+      <span><i class="dot mid"></i>10–49</span>
+      <span><i class="dot small"></i>Under 10</span>
+    </div>
+    <p class="also" id="also"></p>
   </section>
 </main>
 <footer>Figures as of <span id="updated">—</span>.</footer>
@@ -167,7 +189,44 @@
     g.append('text').attr('class', 'val').attr('x', (r) => left + x(r.projects) + 10).attr('y', barH / 2).attr('dy', '0.35em').text((r) => fInt(r.projects));
   }
 
-  function render(data) {
+
+  const R = { big: 13, mid: 8, small: 4.5 };
+  const LAKES = [['Lake Huron', -82.38, 44.35, 'start'], ['Georgian Bay', -80.75, 45.05], ['Lake Ontario', -78.45, 43.55], ['Lake Erie', -81.1, 42.68], ['Lake Simcoe', -79.2, 44.52]];
+  function drawMap(el, geo, places) {
+    const width = Math.max(300, el.clientWidth);
+    const frame = { type: 'Polygon', coordinates: [[[-82.45, 42.62], [-82.45, 45.6], [-77.9, 45.6], [-77.9, 42.62], [-82.45, 42.62]]] };
+    const proj = d3.geoMercator().fitWidth(width, frame);
+    const path = d3.geoPath(proj);
+    const [[, y0], [, y1]] = path.bounds(frame);
+    const height = Math.ceil(y1 - y0);
+    proj.translate([proj.translate()[0], proj.translate()[1] - y0]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${width} ${height}`)
+      .attr('role', 'img').attr('aria-label', 'Map of southern Ontario with a marker for each town or city, sized by number of projects');
+    const defs = svg.append('defs');
+    defs.append('clipPath').attr('id', 'mapclip').append('rect').attr('width', width).attr('height', height).attr('rx', 16);
+    const g = svg.append('g').attr('clip-path', 'url(#mapclip)');
+    g.append('rect').attr('width', width).attr('height', height).attr('fill', 'var(--water)');
+    const kinds = { canada: 'land', us: 'us', lake: 'lake' };
+    g.selectAll('path').data(geo.features).join('path').attr('class', (f) => kinds[f.properties.kind]).attr('d', path);
+    const small = width < 560;
+    g.selectAll('text.lake-name').data(small ? LAKES.filter((l) => l[0] !== 'Lake Simcoe') : LAKES).join('text').attr('class', 'lake-name')
+      .attr('text-anchor', (l) => l[3] || 'middle').attr('x', (l) => proj([l[1], l[2]])[0]).attr('y', (l) => proj([l[1], l[2]])[1]).text((l) => l[0]);
+    const order = { small: 0, mid: 1, big: 2 };
+    const sorted = [...places].sort((a, b) => order[a.size] - order[b.size]);
+    const k = small ? 0.75 : 1;
+    g.selectAll('circle').data(sorted).join('circle').attr('class', (p) => 'pin ' + p.size)
+      .attr('cx', (p) => proj([p.lon, p.lat])[0]).attr('cy', (p) => proj([p.lon, p.lat])[1]).attr('r', (p) => R[p.size] * k);
+    const shown = places.filter((p) => p.label && (!small || p.size === 'big'));
+    const lab = (p) => (small && p.label_sm ? p.label_sm : p.label);
+    g.selectAll('text.label').data(shown).join('text').attr('class', (p) => 'label ' + p.size)
+      .attr('x', (p) => proj([p.lon, p.lat])[0] + lab(p)[0] * k).attr('y', (p) => proj([p.lon, p.lat])[1] + lab(p)[1] * k)
+      .attr('text-anchor', (p) => lab(p)[2]).text((p) => p.name);
+    el.replaceChildren(svg.node());
+    const rest = places.filter((p) => !shown.includes(p)).map((p) => p.name).sort();
+    text('also', rest.length ? 'Also: ' + rest.join(', ') + '.' : '');
+  }
+
+  function render(data, geo) {
     const t = data.totals;
     document.querySelectorAll('[data-k]').forEach((el) => {
       const v = t[el.dataset.k];
@@ -176,8 +235,6 @@
     document.getElementById('builder-list').replaceChildren(...data.builders.map((n) => {
       const li = document.createElement('li'); li.textContent = n; return li;
     }));
-    text('top-place', data.by_location[0].name);
-    text('top-place-n', fInt(data.by_location[0].projects));
     text('updated', fDate(data.updated));
 
     const labels = { Single: 'Singles', Townhouse: 'Townhouse blocks', Semi: 'Semis', 'Mid-Rise': 'Mid-rise' };
@@ -190,7 +247,7 @@
 
     const draw = () => {
       yearChart(document.getElementById('chart-year'), data.by_year);
-      barList(document.getElementById('chart-places'), data.by_location.slice(0, 6), 'Projects delivered in the top six towns and cities');
+      if (geo) drawMap(document.getElementById('map'), geo, data.places);
     };
     draw();
     let w = window.innerWidth;
@@ -205,9 +262,9 @@
     document.querySelectorAll('section').forEach((s) => io.observe(s));
   }
 
-  fetch('data.json', { cache: 'no-cache' })
-    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(render)
+  const load = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  Promise.all([load('data.json'), load('map.json').catch(() => null)])
+    .then(([data, geo]) => render(data, geo))
     .catch(() => { text('updated', 'unavailable (data.json could not be loaded)'); });
 })();
 </script>

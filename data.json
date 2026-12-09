@@ -81,113 +81,6 @@
       "projects": 1
     }
   ],
-  "by_location": [
-    {
-      "name": "Goderich",
-      "projects": 81,
-      "sqft": 108924
-    },
-    {
-      "name": "Barrie",
-      "projects": 75,
-      "sqft": 541785
-    },
-    {
-      "name": "Brampton",
-      "projects": 56,
-      "sqft": 176115
-    },
-    {
-      "name": "Bradford",
-      "projects": 52,
-      "sqft": 125103
-    },
-    {
-      "name": "Milton",
-      "projects": 44,
-      "sqft": 134518
-    },
-    {
-      "name": "Holland Landing",
-      "projects": 31,
-      "sqft": 86841
-    },
-    {
-      "name": "Caledon",
-      "projects": 26,
-      "sqft": 131229
-    },
-    {
-      "name": "Oakville",
-      "projects": 18,
-      "sqft": 149000
-    },
-    {
-      "name": "Whitby",
-      "projects": 14,
-      "sqft": 34086
-    },
-    {
-      "name": "Pickering",
-      "projects": 12,
-      "sqft": 201822
-    },
-    {
-      "name": "Markham",
-      "projects": 10,
-      "sqft": 35740
-    },
-    {
-      "name": "Aurora",
-      "projects": 6,
-      "sqft": 16766
-    },
-    {
-      "name": "Woodstock",
-      "projects": 5,
-      "sqft": 41357
-    },
-    {
-      "name": "Orangeville",
-      "projects": 5,
-      "sqft": 13052
-    },
-    {
-      "name": "Vaughan",
-      "projects": 4,
-      "sqft": 25031
-    },
-    {
-      "name": "Toronto",
-      "projects": 3,
-      "sqft": 100801
-    },
-    {
-      "name": "Cambridge",
-      "projects": 2,
-      "sqft": 18322
-    },
-    {
-      "name": "Richmond Hill",
-      "projects": 1,
-      "sqft": 5234
-    },
-    {
-      "name": "Kawagama Lake",
-      "projects": 1,
-      "sqft": 3516
-    },
-    {
-      "name": "Tiny",
-      "projects": 1,
-      "sqft": 2337
-    },
-    {
-      "name": "Dwight",
-      "projects": 1,
-      "sqft": 2048
-    }
-  ],
   "builders": [
     "Brookfield",
     "Cachet Homes",
@@ -207,5 +100,246 @@
     "Profile Custom Homes",
     "Starlane",
     "Yorkwood Homes"
+  ],
+  "places": [
+    {
+      "name": "Goderich",
+      "lat": 43.743,
+      "lon": -81.714,
+      "size": "big",
+      "label": [
+        -22,
+        5,
+        "end"
+      ],
+      "label_sm": [
+        0,
+        24,
+        "middle"
+      ]
+    },
+    {
+      "name": "Barrie",
+      "lat": 44.389,
+      "lon": -79.69,
+      "size": "big",
+      "label": [
+        20,
+        5,
+        "start"
+      ]
+    },
+    {
+      "name": "Brampton",
+      "lat": 43.731,
+      "lon": -79.762,
+      "size": "big",
+      "label": [
+        -20,
+        5,
+        "end"
+      ]
+    },
+    {
+      "name": "Bradford",
+      "lat": 44.114,
+      "lon": -79.564,
+      "size": "big",
+      "label": [
+        -20,
+        0,
+        "end"
+      ]
+    },
+    {
+      "name": "Milton",
+      "lat": 43.518,
+      "lon": -79.877,
+      "size": "mid",
+      "label": [
+        -16,
+        10,
+        "end"
+      ]
+    },
+    {
+      "name": "Holland Landing",
+      "lat": 44.091,
+      "lon": -79.49,
+      "size": "mid",
+      "label": [
+        16,
+        0,
+        "start"
+      ]
+    },
+    {
+      "name": "Caledon",
+      "lat": 43.87,
+      "lon": -79.86,
+      "size": "mid",
+      "label": [
+        0,
+        -14,
+        "middle"
+      ],
+      "label_sm": [
+        -10,
+        0,
+        "end"
+      ]
+    },
+    {
+      "name": "Oakville",
+      "lat": 43.467,
+      "lon": -79.687,
+      "size": "mid",
+      "label": [
+        14,
+        10,
+        "start"
+      ]
+    },
+    {
+      "name": "Whitby",
+      "lat": 43.897,
+      "lon": -78.942,
+      "size": "mid",
+      "label": [
+        12,
+        4,
+        "start"
+      ],
+      "label_sm": [
+        6,
+        -10,
+        "start"
+      ]
+    },
+    {
+      "name": "Pickering",
+      "lat": 43.838,
+      "lon": -79.086,
+      "size": "mid",
+      "label": [
+        10,
+        18,
+        "start"
+      ]
+    },
+    {
+      "name": "Markham",
+      "lat": 43.856,
+      "lon": -79.337,
+      "size": "mid",
+      "label": [
+        12,
+        -8,
+        "start"
+      ],
+      "label_sm": [
+        -8,
+        -10,
+        "end"
+      ]
+    },
+    {
+      "name": "Aurora",
+      "lat": 44.006,
+      "lon": -79.45,
+      "size": "small",
+      "label": null
+    },
+    {
+      "name": "Woodstock",
+      "lat": 43.13,
+      "lon": -80.756,
+      "size": "small",
+      "label": [
+        10,
+        4,
+        "start"
+      ]
+    },
+    {
+      "name": "Orangeville",
+      "lat": 43.92,
+      "lon": -80.094,
+      "size": "small",
+      "label": [
+        -10,
+        4,
+        "end"
+      ]
+    },
+    {
+      "name": "Vaughan",
+      "lat": 43.837,
+      "lon": -79.508,
+      "size": "small",
+      "label": null
+    },
+    {
+      "name": "Toronto",
+      "lat": 43.653,
+      "lon": -79.383,
+      "size": "small",
+      "label": [
+        8,
+        12,
+        "start"
+      ]
+    },
+    {
+      "name": "Cambridge",
+      "lat": 43.36,
+      "lon": -80.312,
+      "size": "small",
+      "label": [
+        10,
+        4,
+        "start"
+      ]
+    },
+    {
+      "name": "Richmond Hill",
+      "lat": 43.882,
+      "lon": -79.44,
+      "size": "small",
+      "label": null
+    },
+    {
+      "name": "Kawagama Lake",
+      "lat": 45.3,
+      "lon": -78.77,
+      "size": "small",
+      "label": [
+        10,
+        4,
+        "start"
+      ]
+    },
+    {
+      "name": "Tiny",
+      "lat": 44.68,
+      "lon": -79.93,
+      "size": "small",
+      "label": [
+        -10,
+        4,
+        "end"
+      ]
+    },
+    {
+      "name": "Dwight",
+      "lat": 45.33,
+      "lon": -79.03,
+      "size": "small",
+      "label": [
+        -10,
+        4,
+        "end"
+      ]
+    }
   ]
 }
