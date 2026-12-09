@@ -155,25 +155,7 @@
       "models": 131,
       "min_sqft": 403,
       "max_sqft": 2741,
-      "storeys": "2\u20133",
-      "kinds": [
-        [
-          "Standard",
-          54
-        ],
-        [
-          "Back-to-back",
-          19
-        ],
-        [
-          "Rear-lane",
-          9
-        ],
-        [
-          "Stacked",
-          7
-        ]
-      ]
+      "storeys": "2\u20133"
     },
     {
       "name": "Mid-Rise",
