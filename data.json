@@ -179,9 +179,9 @@
       "lon": -79.86,
       "size": "mid",
       "label": [
-        0,
-        -14,
-        "middle"
+        -11,
+        4,
+        "end"
       ],
       "label_sm": [
         -10,
@@ -248,7 +248,11 @@
       "lat": 44.006,
       "lon": -79.45,
       "size": "small",
-      "label": null
+      "label": [
+        8,
+        4,
+        "start"
+      ]
     },
     {
       "name": "Woodstock",
@@ -277,7 +281,11 @@
       "lat": 43.837,
       "lon": -79.508,
       "size": "small",
-      "label": null
+      "label": [
+        -6,
+        13,
+        "end"
+      ]
     },
     {
       "name": "Toronto",
@@ -306,7 +314,11 @@
       "lat": 43.882,
       "lon": -79.44,
       "size": "small",
-      "label": null
+      "label": [
+        -6,
+        -8,
+        "end"
+      ]
     },
     {
       "name": "Kawagama Lake",
