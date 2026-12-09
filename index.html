@@ -100,7 +100,7 @@
       <div><p class="big" data-k="combined" data-f="int">—</p><p class="pair-l">projects designed and delivered</p></div>
       <div><p class="big" data-k="sqft" data-f="short">—</p><p class="pair-l">square feet delivered</p></div>
     </div>
-    <p class="line"><b data-k="projects" data-f="int">—</b> projects delivered and <b data-k="designed" data-f="int">—</b> model types designed, for <b data-k="all_builders">—</b> builders across <b data-k="locations">—</b> towns and cities. The busiest year was <b class="accent" id="busy-year">—</b>, with <b id="busy-n">—</b>.</p>
+    <p class="line"><b data-k="projects" data-f="int">—</b> projects delivered and <b data-k="designed" data-f="int">—</b> model types designed, for <b data-k="all_builders">—</b> builders across <b data-k="locations">—</b> towns and cities.</p>
     <div class="chart" id="chart-year"></div>
   </section>
 
@@ -157,28 +157,24 @@
   }
 
   function yearChart(el, rows) {
-    const width = Math.max(280, el.clientWidth), height = 260, m = { top: 26, bottom: 30 };
+    const width = Math.max(280, el.clientWidth), height = 200, m = { top: 26, bottom: 30 };
     const svg = d3.create('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('height', height)
       .attr('role', 'img').attr('aria-label', 'Bar chart of projects designed and delivered each year');
     el.replaceChildren(svg.node());
     const x = d3.scaleBand().domain(rows.map((r) => r.year)).range([0, width]).padding(0.3);
-    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total)]).range([height - m.bottom, m.top]);
-    const peak = d3.max(rows, (r) => r.total);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total) * 1.6]).range([height - m.bottom, m.top]);
+    const top3 = new Set([...rows].sort((p, q) => q.total - p.total).slice(0, 3).map((r) => r.year));
     const tip = tipFor(el);
     svg.append('g').selectAll('rect').data(rows).join('rect')
       .attr('x', (r) => x(r.year)).attr('width', x.bandwidth()).attr('rx', 6)
       .attr('y', (r) => y(r.total)).attr('height', (r) => y(0) - y(r.total))
-      .attr('fill', (r) => (r.total === peak ? css('--accent') : css('--bar')))
+      .attr('fill', css('--accent')).attr('fill-opacity', (r) => (top3.has(r.year) ? 1 : 0.38))
       .on('pointermove', (ev, r) => tip.show([r.year + ' · ' + fInt(r.total) + ' total', fInt(r.projects) + ' delivered', fInt(r.designed) + ' designed'], ev))
       .on('pointerleave', () => tip.hide());
     svg.append('g').selectAll('text').data(rows).join('text')
       .attr('x', (r) => x(r.year) + x.bandwidth() / 2).attr('y', height - 8).attr('text-anchor', 'middle')
-      .attr('class', (r) => (r.total === peak ? 'strong' : null))
+      .attr('class', (r) => (top3.has(r.year) ? 'strong' : null))
       .text((r) => (width < 480 ? "'" + String(r.year).slice(2) : r.year));
-    svg.append('g').selectAll('text').data(rows.filter((r) => r.total === peak)).join('text')
-      .attr('class', (r) => (r.total === peak ? 'val strong' : 'val'))
-      .attr('x', (r) => x(r.year) + x.bandwidth() / 2).attr('y', (r) => y(r.total) - 8).attr('text-anchor', 'middle')
-      .text((r) => fInt(r.total));
   }
 
   function barList(el, rows, aria) {
@@ -249,9 +245,6 @@
       const li = document.createElement('li'); li.textContent = n; return li;
     }));
     text('updated', fDate(data.updated));
-    const busy = data.by_year.reduce((a, b) => (b.total > a.total ? b : a));
-    text('busy-year', String(busy.year));
-    text('busy-n', fInt(busy.total));
 
     text('range-min', fInt(data.range.min));
     text('range-max', fInt(data.range.max));
