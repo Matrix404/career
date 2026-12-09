@@ -3,13 +3,16 @@
   "totals": {
     "projects": 448,
     "sqft": 1953627,
-    "builders": 18,
+    "builders": 19,
     "developments": 34,
     "locations": 21,
     "first_year": 2017,
     "last_year": 2026,
     "peak_year": 2021,
-    "peak_sqft": 315088
+    "peak_sqft": 315088,
+    "designed": 284,
+    "combined": 732,
+    "all_builders": 19
   },
   "by_year": [
     {
@@ -19,7 +22,9 @@
       "single": 15,
       "semi": 8,
       "townhouse": 0,
-      "midrise": 0
+      "midrise": 0,
+      "designed": 9,
+      "total": 32
     },
     {
       "year": 2018,
@@ -28,7 +33,9 @@
       "single": 72,
       "semi": 5,
       "townhouse": 2,
-      "midrise": 0
+      "midrise": 0,
+      "designed": 38,
+      "total": 117
     },
     {
       "year": 2019,
@@ -37,7 +44,9 @@
       "single": 26,
       "semi": 3,
       "townhouse": 5,
-      "midrise": 0
+      "midrise": 0,
+      "designed": 36,
+      "total": 70
     },
     {
       "year": 2020,
@@ -46,7 +55,9 @@
       "single": 34,
       "semi": 2,
       "townhouse": 10,
-      "midrise": 0
+      "midrise": 0,
+      "designed": 29,
+      "total": 75
     },
     {
       "year": 2021,
@@ -55,7 +66,9 @@
       "single": 36,
       "semi": 4,
       "townhouse": 27,
-      "midrise": 0
+      "midrise": 0,
+      "designed": 36,
+      "total": 103
     },
     {
       "year": 2022,
@@ -64,7 +77,9 @@
       "single": 76,
       "semi": 1,
       "townhouse": 12,
-      "midrise": 0
+      "midrise": 0,
+      "designed": 21,
+      "total": 110
     },
     {
       "year": 2023,
@@ -73,7 +88,9 @@
       "single": 11,
       "semi": 0,
       "townhouse": 14,
-      "midrise": 0
+      "midrise": 0,
+      "designed": 16,
+      "total": 41
     },
     {
       "year": 2024,
@@ -82,7 +99,9 @@
       "single": 13,
       "semi": 0,
       "townhouse": 12,
-      "midrise": 0
+      "midrise": 0,
+      "designed": 36,
+      "total": 61
     },
     {
       "year": 2025,
@@ -91,7 +110,9 @@
       "single": 23,
       "semi": 0,
       "townhouse": 5,
-      "midrise": 0
+      "midrise": 0,
+      "designed": 28,
+      "total": 56
     },
     {
       "year": 2026,
@@ -100,7 +121,9 @@
       "single": 29,
       "semi": 0,
       "townhouse": 2,
-      "midrise": 1
+      "midrise": 1,
+      "designed": 35,
+      "total": 67
     }
   ],
   "by_category": [
@@ -128,6 +151,7 @@
     "Great Gulf",
     "Habitat for Humanity GTA",
     "Icon Homes",
+    "Katerra",
     "Kylemore Communities",
     "Laurier Homes",
     "Lindvest",
