@@ -1,0 +1,283 @@
+{
+  "updated": "2026-12-09",
+  "totals": {
+    "projects": 448,
+    "sqft": 1953627,
+    "builders": 18,
+    "developments": 34,
+    "locations": 21,
+    "first_year": 2017,
+    "last_year": 2026,
+    "peak_year": 2021,
+    "peak_sqft": 315088
+  },
+  "by_year": [
+    {
+      "year": 2017,
+      "sqft": 64595,
+      "projects": 23
+    },
+    {
+      "year": 2018,
+      "sqft": 226883,
+      "projects": 79
+    },
+    {
+      "year": 2019,
+      "sqft": 132594,
+      "projects": 34
+    },
+    {
+      "year": 2020,
+      "sqft": 235758,
+      "projects": 46
+    },
+    {
+      "year": 2021,
+      "sqft": 315088,
+      "projects": 67
+    },
+    {
+      "year": 2022,
+      "sqft": 285759,
+      "projects": 89
+    },
+    {
+      "year": 2023,
+      "sqft": 192435,
+      "projects": 25
+    },
+    {
+      "year": 2024,
+      "sqft": 200115,
+      "projects": 25
+    },
+    {
+      "year": 2025,
+      "sqft": 115683,
+      "projects": 28
+    },
+    {
+      "year": 2026,
+      "sqft": 184716,
+      "projects": 32
+    }
+  ],
+  "by_category": [
+    {
+      "name": "Single",
+      "projects": 335
+    },
+    {
+      "name": "Townhouse",
+      "projects": 89
+    },
+    {
+      "name": "Semi",
+      "projects": 23
+    },
+    {
+      "name": "Mid-Rise",
+      "projects": 1
+    }
+  ],
+  "by_builder": [
+    {
+      "name": "Great Gulf Homes",
+      "projects": 235,
+      "sqft": 710784
+    },
+    {
+      "name": "Parkbridge",
+      "projects": 81,
+      "sqft": 108924
+    },
+    {
+      "name": "Pratt Homes",
+      "projects": 53,
+      "sqft": 405493
+    },
+    {
+      "name": "Brookfield",
+      "projects": 19,
+      "sqft": 60096
+    },
+    {
+      "name": "Kylemore",
+      "projects": 10,
+      "sqft": 35740
+    },
+    {
+      "name": "Metropia",
+      "projects": 8,
+      "sqft": 125448
+    },
+    {
+      "name": "Pace Developments",
+      "projects": 5,
+      "sqft": 92176
+    },
+    {
+      "name": "Starlane",
+      "projects": 5,
+      "sqft": 47616
+    },
+    {
+      "name": "Cachet Homes",
+      "projects": 5,
+      "sqft": 41357
+    },
+    {
+      "name": "Habitat for Humanity",
+      "projects": 4,
+      "sqft": 113890
+    },
+    {
+      "name": "Icon Homes",
+      "projects": 4,
+      "sqft": 76374
+    },
+    {
+      "name": "Lindvest",
+      "projects": 4,
+      "sqft": 25031
+    },
+    {
+      "name": "Mattamy Homes",
+      "projects": 4,
+      "sqft": 22862
+    },
+    {
+      "name": "Yorkwood Homes",
+      "projects": 3,
+      "sqft": 45973
+    },
+    {
+      "name": "Normerica",
+      "projects": 3,
+      "sqft": 7901
+    },
+    {
+      "name": "Laurier Homes",
+      "projects": 2,
+      "sqft": 20620
+    },
+    {
+      "name": "Country Homes",
+      "projects": 2,
+      "sqft": 8107
+    },
+    {
+      "name": "Profile Custom Homes",
+      "projects": 1,
+      "sqft": 5234
+    }
+  ],
+  "by_location": [
+    {
+      "name": "Goderich",
+      "projects": 81,
+      "sqft": 108924
+    },
+    {
+      "name": "Barrie",
+      "projects": 75,
+      "sqft": 541785
+    },
+    {
+      "name": "Brampton",
+      "projects": 56,
+      "sqft": 176115
+    },
+    {
+      "name": "Bradford",
+      "projects": 52,
+      "sqft": 125103
+    },
+    {
+      "name": "Milton",
+      "projects": 44,
+      "sqft": 134518
+    },
+    {
+      "name": "Holland Landing",
+      "projects": 31,
+      "sqft": 86841
+    },
+    {
+      "name": "Caledon",
+      "projects": 26,
+      "sqft": 131229
+    },
+    {
+      "name": "Oakville",
+      "projects": 18,
+      "sqft": 149000
+    },
+    {
+      "name": "Whitby",
+      "projects": 14,
+      "sqft": 34086
+    },
+    {
+      "name": "Pickering",
+      "projects": 12,
+      "sqft": 201822
+    },
+    {
+      "name": "Markham",
+      "projects": 10,
+      "sqft": 35740
+    },
+    {
+      "name": "Aurora",
+      "projects": 6,
+      "sqft": 16766
+    },
+    {
+      "name": "Woodstock",
+      "projects": 5,
+      "sqft": 41357
+    },
+    {
+      "name": "Orangeville",
+      "projects": 5,
+      "sqft": 13052
+    },
+    {
+      "name": "Vaughan",
+      "projects": 4,
+      "sqft": 25031
+    },
+    {
+      "name": "Toronto",
+      "projects": 3,
+      "sqft": 100801
+    },
+    {
+      "name": "Cambridge",
+      "projects": 2,
+      "sqft": 18322
+    },
+    {
+      "name": "Richmond Hill",
+      "projects": 1,
+      "sqft": 5234
+    },
+    {
+      "name": "Kawagama Lake",
+      "projects": 1,
+      "sqft": 3516
+    },
+    {
+      "name": "Tiny",
+      "projects": 1,
+      "sqft": 2337
+    },
+    {
+      "name": "Dwight",
+      "projects": 1,
+      "sqft": 2048
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Work, 2017–2026</title>
+<meta name="description" content="Projects delivered, 2017–2026.">
+<style>
+  :root {
+    --bg: #fbfbfd; --fg: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea;
+    --bar: #d2d2d7; --accent: #0071e3; --panel: #ffffff;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #000; --fg: #f5f5f7; --muted: #a1a1a6; --line: #2c2c2e; --bar: #3a3a3c; --accent: #2997ff; --panel: #1c1c1e; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  main { container-type: inline-size; max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  section { min-height: 88vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 72px 0; gap: 18px; border-bottom: 1px solid var(--line); }
+  section:last-child { border-bottom: 0; }
+  .eyebrow { font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin: 0; font-weight: 600; }
+  .big { font-family: var(--sans); font-weight: 700; font-size: clamp(64px, 18cqi, 184px); line-height: 1; letter-spacing: -0.04em; margin: 0; font-variant-numeric: tabular-nums; }
+  .title { font-weight: 700; font-size: clamp(44px, 10cqi, 112px); line-height: 1.02; letter-spacing: -0.035em; margin: 0; }
+  .line { font-size: clamp(18px, 2.6cqi, 26px); color: var(--muted); max-width: 30em; margin: 0; line-height: 1.45; }
+  .line b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .line b.accent, .accent { color: var(--accent); }
+  .chart { position: relative; width: 100%; max-width: 780px; margin-top: 28px; text-align: left; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { font-size: 13px; fill: var(--muted); font-family: var(--sans); }
+  .chart .val { fill: var(--fg); font-variant-numeric: tabular-nums; }
+  .chart .strong { fill: var(--fg); font-weight: 600; }
+  .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.12); border-radius: 10px; padding: 8px 12px; font-size: 13px; white-space: nowrap; z-index: 5; font-variant-numeric: tabular-nums; }
+  .tip div:first-child { font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 40px; width: 100%; max-width: 880px; margin-top: 28px; }
+  .stat-n { font-weight: 700; font-size: clamp(48px, 8cqi, 92px); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .stat-l { font-size: 17px; color: var(--muted); margin-top: 10px; }
+  .tablewrap { width: 100%; max-width: 780px; overflow-x: auto; margin-top: 28px; }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+  th { font-size: 13px; font-weight: 600; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 12px; border-bottom: 1px solid var(--line); white-space: nowrap; font-size: 16px; }
+  .num { text-align: right; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 32px 0 48px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .anim section > * { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
+    .anim section.in > * { opacity: 1; transform: none; }
+    .anim section.in > *:nth-child(2) { transition-delay: .08s; }
+    .anim section.in > *:nth-child(3) { transition-delay: .16s; }
+    .anim section.in > *:nth-child(4) { transition-delay: .24s; }
+  }
+  @media print { section { min-height: auto; break-before: page; } .anim section > * { opacity: 1 !important; transform: none !important; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <section id="hero">
+    <p class="eyebrow"><span data-k="first_year">2017</span> – <span data-k="last_year">2026</span></p>
+    <h1 class="title">My work.</h1>
+    <p class="line">Every project I've delivered, in numbers.</p>
+  </section>
+
+  <section id="projects">
+    <p class="eyebrow">Projects delivered</p>
+    <p class="big" data-k="projects" data-f="int">—</p>
+    <p class="line">for <b data-k="builders">—</b> builders, across <b data-k="developments">—</b> developments in <b data-k="locations">—</b> towns and cities.</p>
+  </section>
+
+  <section id="sqft">
+    <p class="eyebrow">Square footage</p>
+    <p class="big" data-k="sqft" data-f="short">—</p>
+    <p class="line">square feet completed. The biggest year was <b class="accent" data-k="peak_year">—</b>, at <b data-k="peak_sqft" data-f="short">—</b>&nbsp;sq&nbsp;ft.</p>
+    <div class="chart" id="chart-year"></div>
+  </section>
+
+  <section id="types">
+    <p class="eyebrow">What I built</p>
+    <div class="grid" id="types-grid"></div>
+  </section>
+
+  <section id="builders">
+    <p class="eyebrow">Who I built for</p>
+    <p class="title" id="top-builder">—</p>
+    <p class="line"><b id="top-builder-n">—</b> projects, more than any other builder.</p>
+    <div class="chart" id="chart-builders"></div>
+  </section>
+
+  <section id="places">
+    <p class="eyebrow">Where</p>
+    <p class="big" data-k="locations">—</p>
+    <p class="line">towns and cities, led by <b id="top-place">—</b> with <b id="top-place-n">—</b> projects.</p>
+    <div class="chart" id="chart-places"></div>
+  </section>
+</main>
+<footer>Figures as of <span id="updated">—</span>.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script>
+(function () {
+  const fInt = d3.format(',');
+  const fShort = (v) => d3.format('.3~s')(v).replace('G', 'B');
+  const fDate = (s) => d3.utcFormat('%B %-d, %Y')(new Date(s + 'T00:00:00Z'));
+  const fmt = { int: fInt, short: fShort, date: fDate };
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const text = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+  function tipFor(el) {
+    const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.appendChild(t);
+    return {
+      show(lines, ev) {
+        t.replaceChildren(...lines.map((l) => { const d = document.createElement('div'); d.textContent = l; return d; }));
+        t.hidden = false;
+        const r = el.getBoundingClientRect();
+        t.style.left = Math.max(0, Math.min(ev.clientX - r.left + 12, el.clientWidth - t.offsetWidth)) + 'px';
+        t.style.top = Math.max(0, ev.clientY - r.top - t.offsetHeight - 8) + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  }
+
+  function yearChart(el, rows) {
+    const width = Math.max(280, el.clientWidth), height = 260, m = { top: 26, bottom: 30 };
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('height', height)
+      .attr('role', 'img').attr('aria-label', 'Bar chart of square footage completed each year');
+    el.replaceChildren(svg.node());
+    const x = d3.scaleBand().domain(rows.map((r) => r.year)).range([0, width]).padding(0.3);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.sqft)]).range([height - m.bottom, m.top]);
+    const peak = d3.max(rows, (r) => r.sqft);
+    const tip = tipFor(el);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.year)).attr('width', x.bandwidth()).attr('rx', 6)
+      .attr('y', (r) => y(r.sqft)).attr('height', (r) => y(0) - y(r.sqft))
+      .attr('fill', (r) => (r.sqft === peak ? css('--accent') : css('--bar')))
+      .on('pointermove', (ev, r) => tip.show([String(r.year), fInt(r.sqft) + ' sq ft', fInt(r.projects) + ' projects'], ev))
+      .on('pointerleave', () => tip.hide());
+    svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('x', (r) => x(r.year) + x.bandwidth() / 2).attr('y', height - 8).attr('text-anchor', 'middle')
+      .attr('class', (r) => (r.sqft === peak ? 'strong' : null))
+      .text((r) => (width < 480 ? "'" + String(r.year).slice(2) : r.year));
+    svg.append('g').selectAll('text').data(rows.filter((r) => r.sqft === peak || width >= 640)).join('text')
+      .attr('class', (r) => (r.sqft === peak ? 'val strong' : 'val'))
+      .attr('x', (r) => x(r.year) + x.bandwidth() / 2).attr('y', (r) => y(r.sqft) - 8).attr('text-anchor', 'middle')
+      .text((r) => d3.format('.3~s')(r.sqft));
+  }
+
+  function barList(el, rows, aria) {
+    const width = Math.max(260, el.clientWidth), barH = 28, gap = 12;
+    const svg = d3.create('svg').attr('role', 'img').attr('aria-label', aria);
+    el.replaceChildren(svg.node());
+    const probe = svg.append('g'); let maxL = 0;
+    rows.forEach((r) => { maxL = Math.max(maxL, probe.append('text').text(r.name).node().getComputedTextLength()); });
+    probe.remove();
+    const left = Math.min(maxL + 16, width * 0.45), right = 48, height = rows.length * (barH + gap);
+    svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.projects)]).range([0, width - left - right]);
+    const tip = tipFor(el);
+    const g = svg.selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${i * (barH + gap)})`);
+    g.append('text').attr('x', left - 14).attr('y', barH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.name)
+      .each(function (r) { let t = r.name; while (this.getComputedTextLength() > left - 16 && t.length > 3) { t = t.slice(0, -1); this.textContent = t + '…'; } });
+    g.append('rect').attr('x', left).attr('height', barH).attr('rx', 6).attr('width', (r) => Math.max(2, x(r.projects)))
+      .attr('fill', (r, i) => (i === 0 ? css('--accent') : css('--bar')))
+      .on('pointermove', (ev, r) => tip.show([r.name, fInt(r.projects) + ' projects', fInt(r.sqft) + ' sq ft'], ev))
+      .on('pointerleave', () => tip.hide());
+    g.append('text').attr('class', 'val').attr('x', (r) => left + x(r.projects) + 10).attr('y', barH / 2).attr('dy', '0.35em').text((r) => fInt(r.projects));
+  }
+
+  function render(data) {
+    const t = data.totals;
+    document.querySelectorAll('[data-k]').forEach((el) => {
+      const v = t[el.dataset.k];
+      if (v != null) el.textContent = (fmt[el.dataset.f] || String)(v);
+    });
+    text('top-builder', data.by_builder[0].name);
+    text('top-builder-n', fInt(data.by_builder[0].projects));
+    text('top-place', data.by_location[0].name);
+    text('top-place-n', fInt(data.by_location[0].projects));
+    text('updated', fDate(data.updated));
+
+    const labels = { Single: 'Singles', Townhouse: 'Townhouse blocks', Semi: 'Semis', 'Mid-Rise': 'Mid-rise' };
+    document.getElementById('types-grid').replaceChildren(...data.by_category.map((c) => {
+      const d = document.createElement('div');
+      const n = document.createElement('div'); n.className = 'stat-n'; n.textContent = fInt(c.projects);
+      const l = document.createElement('div'); l.className = 'stat-l'; l.textContent = labels[c.name] || c.name;
+      d.append(n, l); return d;
+    }));
+
+    const draw = () => {
+      yearChart(document.getElementById('chart-year'), data.by_year);
+      barList(document.getElementById('chart-builders'), data.by_builder.slice(0, 6), 'Projects delivered for the top six builders');
+      barList(document.getElementById('chart-places'), data.by_location.slice(0, 6), 'Projects delivered in the top six towns and cities');
+    };
+    draw();
+    let w = window.innerWidth;
+    window.addEventListener('resize', () => { if (window.innerWidth !== w) { w = window.innerWidth; draw(); } });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  }
+
+  const main = document.getElementById('main');
+  if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+    main.classList.add('anim');
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.2 });
+    document.querySelectorAll('section').forEach((s) => io.observe(s));
+  }
+
+  fetch('data.json', { cache: 'no-cache' })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(render)
+    .catch(() => { text('updated', 'unavailable (data.json could not be loaded)'); });
+})();
+</script>
+</body>
+</html>
