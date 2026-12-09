@@ -163,7 +163,7 @@
       .attr('x', (r) => x(r.year) + x.bandwidth() / 2).attr('y', height - 8).attr('text-anchor', 'middle')
       .attr('class', (r) => (r.projects === peak ? 'strong' : null))
       .text((r) => (width < 480 ? "'" + String(r.year).slice(2) : r.year));
-    svg.append('g').selectAll('text').data(rows.filter((r) => r.projects === peak || width >= 480)).join('text')
+    svg.append('g').selectAll('text').data(rows.filter((r) => r.projects === peak)).join('text')
       .attr('class', (r) => (r.projects === peak ? 'val strong' : 'val'))
       .attr('x', (r) => x(r.year) + x.bandwidth() / 2).attr('y', (r) => y(r.projects) - 8).attr('text-anchor', 'middle')
       .text((r) => fInt(r.projects));
