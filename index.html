@@ -42,6 +42,8 @@
   th { font-size: 13px; font-weight: 600; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   td { padding: 12px; border-bottom: 1px solid var(--line); white-space: nowrap; font-size: 16px; }
   .num { text-align: right; }
+  .names { list-style: none; padding: 0; margin: 28px 0 0; max-width: 820px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 14px; }
+  .names li { font-size: clamp(16px, 2.2cqi, 20px); padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); }
   footer { text-align: center; color: var(--muted); font-size: 13px; padding: 32px 0 48px; }
   @media (prefers-reduced-motion: no-preference) {
     .anim section > * { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
@@ -81,9 +83,9 @@
 
   <section id="builders">
     <p class="eyebrow">Who I built for</p>
-    <p class="title" id="top-builder">—</p>
-    <p class="line"><b id="top-builder-n">—</b> projects, more than any other builder.</p>
-    <div class="chart" id="chart-builders"></div>
+    <p class="big" data-k="builders">—</p>
+    <p class="line">builders I had the chance to work with.</p>
+    <ul class="names" id="builder-list"></ul>
   </section>
 
   <section id="places">
@@ -171,8 +173,9 @@
       const v = t[el.dataset.k];
       if (v != null) el.textContent = (fmt[el.dataset.f] || String)(v);
     });
-    text('top-builder', data.by_builder[0].name);
-    text('top-builder-n', fInt(data.by_builder[0].projects));
+    document.getElementById('builder-list').replaceChildren(...data.builders.map((n) => {
+      const li = document.createElement('li'); li.textContent = n; return li;
+    }));
     text('top-place', data.by_location[0].name);
     text('top-place-n', fInt(data.by_location[0].projects));
     text('updated', fDate(data.updated));
@@ -187,7 +190,6 @@
 
     const draw = () => {
       yearChart(document.getElementById('chart-year'), data.by_year);
-      barList(document.getElementById('chart-builders'), data.by_builder.slice(0, 6), 'Projects delivered for the top six builders');
       barList(document.getElementById('chart-places'), data.by_location.slice(0, 6), 'Projects delivered in the top six towns and cities');
     };
     draw();

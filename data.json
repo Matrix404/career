@@ -81,98 +81,6 @@
       "projects": 1
     }
   ],
-  "by_builder": [
-    {
-      "name": "Great Gulf Homes",
-      "projects": 235,
-      "sqft": 710784
-    },
-    {
-      "name": "Parkbridge",
-      "projects": 81,
-      "sqft": 108924
-    },
-    {
-      "name": "Pratt Homes",
-      "projects": 53,
-      "sqft": 405493
-    },
-    {
-      "name": "Brookfield",
-      "projects": 19,
-      "sqft": 60096
-    },
-    {
-      "name": "Kylemore",
-      "projects": 10,
-      "sqft": 35740
-    },
-    {
-      "name": "Metropia",
-      "projects": 8,
-      "sqft": 125448
-    },
-    {
-      "name": "Pace Developments",
-      "projects": 5,
-      "sqft": 92176
-    },
-    {
-      "name": "Starlane",
-      "projects": 5,
-      "sqft": 47616
-    },
-    {
-      "name": "Cachet Homes",
-      "projects": 5,
-      "sqft": 41357
-    },
-    {
-      "name": "Habitat for Humanity",
-      "projects": 4,
-      "sqft": 113890
-    },
-    {
-      "name": "Icon Homes",
-      "projects": 4,
-      "sqft": 76374
-    },
-    {
-      "name": "Lindvest",
-      "projects": 4,
-      "sqft": 25031
-    },
-    {
-      "name": "Mattamy Homes",
-      "projects": 4,
-      "sqft": 22862
-    },
-    {
-      "name": "Yorkwood Homes",
-      "projects": 3,
-      "sqft": 45973
-    },
-    {
-      "name": "Normerica",
-      "projects": 3,
-      "sqft": 7901
-    },
-    {
-      "name": "Laurier Homes",
-      "projects": 2,
-      "sqft": 20620
-    },
-    {
-      "name": "Country Homes",
-      "projects": 2,
-      "sqft": 8107
-    },
-    {
-      "name": "Profile Custom Homes",
-      "projects": 1,
-      "sqft": 5234
-    }
-  ],
   "by_location": [
     {
       "name": "Goderich",
@@ -279,5 +187,25 @@
       "projects": 1,
       "sqft": 2048
     }
+  ],
+  "builders": [
+    "Brookfield",
+    "Cachet Homes",
+    "Country Homes",
+    "Great Gulf Homes",
+    "Habitat for Humanity",
+    "Icon Homes",
+    "Kylemore",
+    "Laurier Homes",
+    "Lindvest",
+    "Mattamy Homes",
+    "Metropia",
+    "Normerica",
+    "Pace Developments",
+    "Parkbridge",
+    "Pratt Homes",
+    "Profile Custom Homes",
+    "Starlane",
+    "Yorkwood Homes"
   ]
 }
