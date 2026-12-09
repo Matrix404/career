@@ -59,9 +59,20 @@
   .legend span { display: inline-flex; align-items: center; gap: 8px; }
   .dot { display: inline-block; border-radius: 50%; background: var(--accent); opacity: .85; }
   .dot.big { width: 22px; height: 22px; } .dot.mid { width: 14px; height: 14px; } .dot.small { width: 8px; height: 8px; opacity: .7; }
-  .line.fit { width: fit-content; max-width: 100%; }
-  .nowrap { white-space: nowrap; }
-  @media (max-width: 520px) { .nowrap { white-space: normal; } .line.fit br { display: none; } }
+  #proj-line { max-width: 34em; text-wrap: balance; }
+  .split { width: 100%; max-width: 980px; margin-top: 36px; }
+  .split .bar { display: flex; gap: 3px; height: 14px; }
+  .split .bar i { display: block; height: 100%; background: var(--accent); opacity: .35; min-width: 4px; }
+  .split .bar i:first-child { border-radius: 7px 0 0 7px; } .split .bar i:last-child { border-radius: 0 7px 7px 0; }
+  .split .bar i.top { opacity: 1; }
+  .split .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+  .split .keys span { display: inline-flex; align-items: center; gap: 8px; }
+  .split .keys b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .split .keys .sw { background: var(--accent); opacity: .35; } .split .keys .sw.top { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .anim .split .bar { transform: scaleX(0); transform-origin: left; transition: transform 1.2s cubic-bezier(.2,.7,.2,1) .35s; }
+    .anim section.in .split .bar { transform: none; }
+  }
   .pair { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px clamp(40px, 8cqi, 120px); }
   .pair .big { font-size: clamp(56px, 13cqi, 150px); }
   .pair-l { margin: 8px 0 0; font-size: 17px; color: var(--muted); }
@@ -85,6 +96,7 @@
     .anim section.in > *:nth-child(2) { transition-delay: .08s; }
     .anim section.in > *:nth-child(3) { transition-delay: .16s; }
     .anim section.in > *:nth-child(4) { transition-delay: .24s; }
+    .anim section.in > *:nth-child(5) { transition-delay: .32s; }
   }
   @media print { section { min-height: auto; break-before: page; } .anim section > * { opacity: 1 !important; transform: none !important; } }
 </style>
@@ -99,17 +111,16 @@
 
   <section id="projects">
     <p class="eyebrow">Projects designed and delivered</p>
-    <div class="pair">
-      <div><p class="big" data-k="combined" data-f="int">—</p><p class="pair-l">projects designed and delivered</p></div>
-      <div><p class="big" data-k="sqft" data-f="short">—</p><p class="pair-l">square feet delivered</p></div>
-    </div>
-    <p class="line fit" id="proj-line"><span class="nowrap"><b data-k="designed" data-f="int">—</b> model types designed and <b data-k="projects" data-f="int">—</b> projects delivered</span><br>for <b data-k="all_builders">—</b> builders across <b data-k="locations">—</b> cities and towns.</p>
+    <p class="big" data-k="combined" data-f="int">—</p>
+    <p class="line" id="proj-line"><b data-k="designed" data-f="int">—</b> model types designed and <b data-k="projects" data-f="int">—</b> projects delivered for <b data-k="all_builders">—</b> builders across <b data-k="locations">—</b> cities and towns.</p>
     <div class="chart" id="chart-year"></div>
   </section>
 
   <section id="types">
     <p class="eyebrow">What I built</p>
-    <p class="line">From a <b id="range-min">—</b> sq ft studio to a <b id="range-max">—</b> sq ft custom home, and one six-storey building.</p>
+    <p class="big" data-k="sqft" data-f="short">—</p>
+    <p class="line">square feet delivered, from a <b id="range-min">—</b> sq ft studio to a <b id="range-max">—</b> sq ft custom home, and one six-storey building.</p>
+    <div class="split" id="split" role="img"></div>
     <div class="cards" id="types-grid"></div>
   </section>
 
@@ -288,15 +299,24 @@
       card.append(row('Models designed', fInt(c.models)));
       card.append(row('Size', c.min_sqft === c.max_sqft ? fInt(c.min_sqft) + ' sq ft' : fInt(c.min_sqft) + '–' + fInt(c.max_sqft) + ' sq ft'));
       card.append(row('Storeys', c.storeys));
-      const s = el('div', 'share', c.share + '% of total sq ft');
-      const m = el('div', 'meter'); const i = el('i', c.share === topShare ? 'top' : null); i.style.width = Math.max(2, c.share) + '%'; m.append(i);
-      s.append(m); card.append(s);
       return card;
     }));
 
+    const split = document.getElementById('split');
+    const bar = el('div', 'bar'), keys = el('div', 'keys');
+    data.by_category.forEach((c) => {
+      const top = c.share === topShare ? 'top' : null;
+      const seg = el('i', top); seg.style.flex = c.share + ' 1 0'; seg.title = (labels[c.name] || c.name) + ' · ' + c.share + '%';
+      bar.append(seg);
+      const k = el('span'); k.append(el('i', 'sw' + (top ? ' top' : '')), el('span', null, labels[c.name] || c.name), el('b', null, c.share + '%'));
+      keys.append(k);
+    });
+    split.replaceChildren(bar, keys);
+    split.setAttribute('aria-label', 'Share of square feet: ' + data.by_category.map((c) => (labels[c.name] || c.name) + ' ' + c.share + '%').join(', '));
+
     const draw = () => {
       const pl = document.getElementById('proj-line'), cy = document.getElementById('chart-year');
-      if (pl && cy) cy.style.maxWidth = Math.ceil(pl.getBoundingClientRect().width) + 'px';
+      if (pl && cy) { cy.style.maxWidth = ''; const r = document.createRange(); r.selectNodeContents(pl); cy.style.maxWidth = Math.ceil(r.getBoundingClientRect().width) + 'px'; }
       yearChart(document.getElementById('chart-year'), data.by_year);
       if (geo) drawMap(document.getElementById('map'), geo, data.places);
     };
