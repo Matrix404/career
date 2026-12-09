@@ -67,7 +67,7 @@
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 24px 22px; display: flex; flex-direction: column; gap: 6px; }
   .card .n { font-weight: 700; font-size: clamp(44px, 6cqi, 64px); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .card .t { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
-  .card .row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); padding: 6px 0; border-top: 1px solid var(--line); }
+  .card .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); padding: 8px 0; border-top: 1px solid var(--line); white-space: nowrap; }
   .card .row b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
   .card .share { margin-top: auto; padding-top: 12px; font-size: 13px; color: var(--muted); }
   .card .meter { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 6px; }
@@ -262,8 +262,8 @@
     document.getElementById('types-grid').replaceChildren(...data.by_category.map((c) => {
       const card = el('div', 'card');
       card.append(el('div', 'n', fInt(c.projects)), el('div', 't', labels[c.name] || c.name));
-      card.append(row('Model types designed', fInt(c.models)));
-      card.append(row(c.name === 'Mid-Rise' ? 'Building size' : 'Size per ' + (c.name === 'Townhouse' ? 'unit' : 'home'), c.min_sqft === c.max_sqft ? fInt(c.min_sqft) + ' sq ft' : fInt(c.min_sqft) + '–' + fInt(c.max_sqft) + ' sq ft'));
+      card.append(row('Models designed', fInt(c.models)));
+      card.append(row('Size', c.min_sqft === c.max_sqft ? fInt(c.min_sqft) + ' sq ft' : fInt(c.min_sqft) + '–' + fInt(c.max_sqft) + ' sq ft'));
       card.append(row('Storeys', c.storeys));
       if (c.kinds) card.append(el('div', 'kinds', c.kinds.filter((k) => k[1]).map((k) => fInt(k[1]) + ' ' + k[0].toLowerCase()).join(' · ')));
       const s = el('div', 'share', c.share + '% of total sq ft');
