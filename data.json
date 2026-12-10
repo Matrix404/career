@@ -135,7 +135,7 @@
       "models": 116,
       "min_sqft": 1208,
       "max_sqft": 5234,
-      "storeys": "1\u20132"
+      "storeys": "1–2"
     },
     {
       "name": "Semi",
@@ -155,7 +155,7 @@
       "models": 131,
       "min_sqft": 403,
       "max_sqft": 2741,
-      "storeys": "2\u20133"
+      "storeys": "2–3"
     },
     {
       "name": "Mid-Rise",
@@ -176,17 +176,17 @@
     "Habitat for Humanity GTA",
     "Icon Homes",
     "Katerra",
-    "Kylemore Communities",
+    "Kylemore",
     "Laurier Homes",
     "Lindvest",
     "Mattamy Homes",
     "Metropia",
     "Normerica",
     "Pace Developments",
-    "Parkbridge Lifestyle Communities",
+    "Parkbridge",
     "Pratt Homes",
     "Profile Custom Homes",
-    "Starlane Home Corporation",
+    "Starlane Homes",
     "Yorkwood Homes"
   ],
   "places": [
