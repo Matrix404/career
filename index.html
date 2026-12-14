@@ -18,7 +18,7 @@
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
-  main { container-type: inline-size; max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  main { container-type: inline-size; max-width: 1328px; margin: 0 auto; padding: 0 24px; }
   section { min-height: 88vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 72px 0; gap: 18px; border-bottom: 1px solid var(--line); }
   section:last-child { border-bottom: 0; }
   .eyebrow { font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin: 0; font-weight: 600; }
@@ -60,22 +60,34 @@
   .dot { display: inline-block; border-radius: 50%; background: var(--accent); opacity: .85; }
   .dot.big { width: 22px; height: 22px; } .dot.mid { width: 14px; height: 14px; } .dot.small { width: 8px; height: 8px; opacity: .7; }
   #proj-line { max-width: 34em; text-wrap: balance; }
-  .flow { --stem: 44px; position: relative; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: auto 2px auto; width: 100%; max-width: 1040px; margin-top: 40px; text-align: left; }
+  .flow .ms { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--fg); }
+  .flow .ms.up { top: 16px; } .flow .ms.down { bottom: 16px; }
+  .stage .sub { margin: -6px 0 12px; font-size: 13px; color: var(--muted); }
+  .stage .who { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .stage .who span { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); }
+  .stage .ms-in { display: none; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+  .stage .ms-in b { color: var(--fg); }
+  .stage .ms-in::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: 1px; }
+  .note { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 6px; border-radius: 50%; border: 1px solid var(--line); font-size: 10px; font-weight: 700; font-style: italic; color: var(--muted); cursor: help; position: relative; vertical-align: 1px; }
+  .note:hover::after, .note:focus::after { content: attr(data-tip); position: absolute; z-index: 5; bottom: 150%; left: 50%; transform: translateX(-50%); width: 230px; white-space: normal; font-style: normal; font-weight: 400; font-size: 12px; line-height: 1.45; padding: 8px 10px; border-radius: 8px; background: var(--fg); color: var(--bg); }
+  .flow { --stem: 44px; position: relative; display: grid; grid-template-columns: repeat(20, 1fr); grid-template-rows: auto 2px auto; width: 100%; margin-top: 40px; text-align: left; }
   .flow .rail { grid-column: 1 / -1; grid-row: 2; position: relative; background: var(--line); }
   .flow .rail i { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px var(--bg); }
-  .stage { grid-column: var(--c); position: relative; margin: 0 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
-  .stage.up { grid-row: 1; align-self: end; margin-bottom: var(--stem); }
-  .stage.down { grid-row: 3; align-self: start; margin-top: var(--stem); }
+  .stage { grid-column: var(--c); position: relative; margin: 0 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 24px 22px; }
+  .stage.up { grid-row: 1; margin-bottom: var(--stem); }
+  .stage.down { grid-row: 3; margin-top: var(--stem); }
   .stage::after { content: ''; position: absolute; left: calc(var(--k) * (100% + 18px) - 10px); width: 2px; height: var(--stem); background: var(--line); }
   .stage.up::after { top: 100%; } .stage.down::after { bottom: 100%; }
   .stage .ph { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); }
   .stage h3 { margin: 4px 0 10px; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
   .stage ul { margin: 0; padding: 0; list-style: none; }
-  .stage li { font-size: 14px; line-height: 1.45; color: var(--muted); padding: 6px 0; border-top: 1px solid var(--line); }
-  @media (max-width: 760px) {
-    .flow { display: block; padding-left: 34px; }
+  .stage li { font-size: 14px; line-height: 1.45; color: var(--muted); padding: 8px 0; border-top: 1px solid var(--line); }
+  @media (max-width: 900px) {
+    .flow { display: block; width: 100%; padding-left: 34px; }
     .flow .rail { position: absolute; left: 8px; top: 8px; bottom: 8px; width: 2px; }
-    .flow .rail i { display: none; }
+    .flow .rail i, .flow .ms { display: none; }
+    .stage .ms-in { display: block; }
+    .stage li { white-space: normal; }
     .stage, .stage.up, .stage.down { margin: 0 0 16px; }
     .stage::after, .stage.up::after, .stage.down::after { top: 26px; bottom: auto; left: -26px; width: 26px; height: 2px; }
     .stage::before { content: ''; position: absolute; left: -35px; top: 19px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--bg); }
@@ -86,10 +98,10 @@
     .anim .stage { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: calc(.5s + var(--i) * .3s); }
     .anim section.in .stage { opacity: 1; transform: none; }
   }
-  @media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+  @media (prefers-reduced-motion: no-preference) and (max-width: 900px) {
     .anim .flow .rail { transform: scaleY(0); transform-origin: top; }
   }
-  .split { width: 100%; max-width: 980px; margin-top: 36px; }
+  .split { width: 100%; margin-top: 36px; }
   .split .bar { display: flex; gap: 3px; height: 14px; }
   .split .bar i { display: block; height: 100%; background: var(--accent); opacity: .35; min-width: 4px; }
   .split .bar i:first-child { border-radius: 7px 0 0 7px; } .split .bar i:last-child { border-radius: 0 7px 7px 0; }
@@ -106,7 +118,7 @@
   .pair .big { font-size: clamp(56px, 13cqi, 150px); }
   .pair-l { margin: 8px 0 0; font-size: 17px; color: var(--muted); }
   .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; width: 100%; max-width: 980px; margin-top: 28px; text-align: left; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; width: 100%; margin-top: 28px; text-align: left; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 24px 22px; display: flex; flex-direction: column; gap: 6px; }
   .card .n { font-weight: 700; font-size: clamp(44px, 6cqi, 64px); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .card .t { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
@@ -146,25 +158,40 @@
   </section>
 
   <section id="process">
-    <p class="eyebrow">How a project moves</p>
-    <p class="line">From the paper to your home.</p>
+    <p class="eyebrow">How I work</p>
+    <p class="big">5</p>
+    <p class="line">stages, from concept to product.</p>
     <div class="flow">
-      <div class="rail" aria-hidden="true"><i style="left:12.5%"></i><i style="left:37.5%"></i><i style="left:62.5%"></i><i style="left:87.5%"></i></div>
-      <div class="stage up" style="--c:1/4;--k:.3333;--i:0">
-        <p class="ph">Stage 1</p><h3>Pre-design</h3>
-        <ul><li>Check scope of work documents</li><li>Review builder specifications</li><li>Flag conflicts before design starts</li><li>Divide projects into model types</li></ul>
+      <div class="rail" aria-hidden="true"><i style="left:10%"></i><span class="ms up" style="left:10%">Scope confirmed</span><i style="left:30%"></i><span class="ms down" style="left:30%">Design approved</span><i style="left:50%"></i><span class="ms up" style="left:50%">Panels assembled</span><i style="left:70%"></i><span class="ms down" style="left:70%">Product installed</span><i style="left:90%"></i><span class="ms up" style="left:90%">Project closed</span></div>
+      <div class="stage up" style="--c:1/7;--k:.3333;--i:0">
+        <p class="ph">Stage 1</p><h3>Pre-design</h3><p class="sub">Initiation and scope</p>
+        <p class="who"><span>Builder</span><span>Architect</span><span>Sales</span></p>
+        <ul><li>Define scope from the contract</li><li>Review IFC packages against scope</li><li>Confirm builder specifications</li><li>Manage RFIs through to resolution</li><li>Flag risks before design begins</li><li>Build a work breakdown by model type</li></ul>
+        <p class="ms-in">Milestone: <b>Scope confirmed</b></p>
       </div>
-      <div class="stage down" style="--c:3/6;--k:.3333;--i:1">
-        <p class="ph">Stage 2</p><h3>Design</h3>
-        <ul><li>Draw the initial 3D models</li><li>Incorporate all specifications</li><li>Refine 3D models for zero clashes</li><li>Revise designs through engineer reviews</li></ul>
+      <div class="stage down" style="--c:4/10;--k:.5;--i:1">
+        <p class="ph">Stage 2</p><h3>Design</h3><p class="sub">Planning and design</p>
+        <p class="who"><span>Engineers</span><span>Trades</span><span>Builder</span></p>
+        <ul><li>Develop 3D models to requirements</li><li>Coordinate all trade interfaces<span class="note" tabindex="0" data-tip="Structural, HVAC, plumbing, stairs, windows and doors, trusses, brick ledges and site plans">i</span></li><li>Take part in design reviews</li><li>Propose value-engineered details</li><li>Track and resolve design clashes</li><li>Run engineer reviews to approval</li></ul>
+        <p class="ms-in">Milestone: <b>Design approved</b></p>
       </div>
-      <div class="stage up" style="--c:5/8;--k:.3333;--i:2">
-        <p class="ph">Stage 3</p><h3>Manufacture</h3>
-        <ul><li>Export cut list reports</li><li>Prepare summaries for loose materials</li><li>Release wall and floor panel PDFs</li><li>Generate CDT and BVN files for machinery</li></ul>
+      <div class="stage up" style="--c:8/14;--k:.5;--i:2">
+        <p class="ph">Stage 3</p><h3>Manufacture</h3><p class="sub">Execution and production release</p>
+        <p class="who"><span>Production</span><span>Design team</span><span>Consultants</span></p>
+        <ul><li>Hand off design packages to production</li><li>Coordinate shop drawing approvals</li><li>Issue drawings and clarifications</li><li>Release cut lists, materials and panels</li><li>Generate CDT and BVN machine files</li><li>Coordinate mock-ups for new components</li></ul>
+        <p class="ms-in">Milestone: <b>Panels assembled</b></p>
       </div>
-      <div class="stage down" style="--c:6/9;--k:.6667;--i:3">
-        <p class="ph">Stage 4</p><h3>Delivery</h3>
-        <ul><li>Coordinate site with installation layouts</li><li>Track each lot released to site</li><li>Conduct site visits as required</li></ul>
+      <div class="stage down" style="--c:12/18;--k:.5;--i:3">
+        <p class="ph">Stage 4</p><h3>Site delivery</h3><p class="sub">Monitoring and control</p>
+        <p class="who"><span>Construction team</span><span>Subcontractors</span><span>Builder</span></p>
+        <ul><li>Coordinate installation layouts</li><li>Track every lot to installation</li><li>Provide technical support to site teams</li><li>Resolve site issues and change requests</li><li>Inspect work for quality and compliance</li><li>Track deficiencies to closure</li></ul>
+        <p class="ms-in">Milestone: <b>Product installed</b></p>
+      </div>
+      <div class="stage up" style="--c:15/21;--k:.6667;--i:4">
+        <p class="ph">Stage 5</p><h3>Review</h3><p class="sub">Closeout and continuous improvement</p>
+        <p class="who"><span>Site teams</span><span>Builder</span><span>Suppliers</span></p>
+        <ul><li>Gather feedback from site and builders</li><li>Evaluate subcontractors and suppliers</li><li>Lead lessons-learned reviews</li><li>Feed improvements into design standards</li><li>Refine details for constructability</li><li>Close out and archive project records</li></ul>
+        <p class="ms-in">Milestone: <b>Project closed</b></p>
       </div>
     </div>
   </section>
@@ -185,7 +212,7 @@
   </section>
 
   <section id="places">
-    <p class="eyebrow">Where</p>
+    <p class="eyebrow">Where my work stands</p>
     <p class="big" data-k="locations">—</p>
     <p class="line">cities and towns across southern Ontario.</p>
     <div class="map" id="map"></div>
