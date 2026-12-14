@@ -60,6 +60,35 @@
   .dot { display: inline-block; border-radius: 50%; background: var(--accent); opacity: .85; }
   .dot.big { width: 22px; height: 22px; } .dot.mid { width: 14px; height: 14px; } .dot.small { width: 8px; height: 8px; opacity: .7; }
   #proj-line { max-width: 34em; text-wrap: balance; }
+  .flow { --stem: 44px; position: relative; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: auto 2px auto; width: 100%; max-width: 1040px; margin-top: 40px; text-align: left; }
+  .flow .rail { grid-column: 1 / -1; grid-row: 2; position: relative; background: var(--line); }
+  .flow .rail i { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px var(--bg); }
+  .stage { grid-column: var(--c); position: relative; margin: 0 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+  .stage.up { grid-row: 1; align-self: end; margin-bottom: var(--stem); }
+  .stage.down { grid-row: 3; align-self: start; margin-top: var(--stem); }
+  .stage::after { content: ''; position: absolute; left: calc(var(--k) * (100% + 18px) - 10px); width: 2px; height: var(--stem); background: var(--line); }
+  .stage.up::after { top: 100%; } .stage.down::after { bottom: 100%; }
+  .stage .ph { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); }
+  .stage h3 { margin: 4px 0 10px; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .stage ul { margin: 0; padding: 0; list-style: none; }
+  .stage li { font-size: 14px; line-height: 1.45; color: var(--muted); padding: 6px 0; border-top: 1px solid var(--line); }
+  @media (max-width: 760px) {
+    .flow { display: block; padding-left: 34px; }
+    .flow .rail { position: absolute; left: 8px; top: 8px; bottom: 8px; width: 2px; }
+    .flow .rail i { display: none; }
+    .stage, .stage.up, .stage.down { margin: 0 0 16px; }
+    .stage::after, .stage.up::after, .stage.down::after { top: 26px; bottom: auto; left: -26px; width: 26px; height: 2px; }
+    .stage::before { content: ''; position: absolute; left: -35px; top: 19px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--bg); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .anim .flow .rail { transform: scaleX(0); transform-origin: left; transition: transform 1.2s cubic-bezier(.2,.7,.2,1) .3s; }
+    .anim section.in .flow .rail { transform: none; }
+    .anim .stage { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: calc(.5s + var(--i) * .3s); }
+    .anim section.in .stage { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+    .anim .flow .rail { transform: scaleY(0); transform-origin: top; }
+  }
   .split { width: 100%; max-width: 980px; margin-top: 36px; }
   .split .bar { display: flex; gap: 3px; height: 14px; }
   .split .bar i { display: block; height: 100%; background: var(--accent); opacity: .35; min-width: 4px; }
@@ -114,6 +143,30 @@
     <p class="big" data-k="combined" data-f="int">—</p>
     <p class="line" id="proj-line"><b data-k="designed" data-f="int">—</b> model types designed and <b data-k="projects" data-f="int">—</b> projects coordinated.</p>
     <div class="chart" id="chart-year"></div>
+  </section>
+
+  <section id="process">
+    <p class="eyebrow">How a project moves</p>
+    <p class="line">From the paper to your home.</p>
+    <div class="flow">
+      <div class="rail" aria-hidden="true"><i style="left:12.5%"></i><i style="left:37.5%"></i><i style="left:62.5%"></i><i style="left:87.5%"></i></div>
+      <div class="stage up" style="--c:1/4;--k:.3333;--i:0">
+        <p class="ph">Stage 1</p><h3>Pre-design</h3>
+        <ul><li>Check scope of work documents</li><li>Review builder specifications</li><li>Flag conflicts before design starts</li><li>Divide projects into model types</li></ul>
+      </div>
+      <div class="stage down" style="--c:3/6;--k:.3333;--i:1">
+        <p class="ph">Stage 2</p><h3>Design</h3>
+        <ul><li>Draw the initial 3D models</li><li>Incorporate all specifications</li><li>Refine 3D models for zero clashes</li><li>Revise designs through engineer reviews</li></ul>
+      </div>
+      <div class="stage up" style="--c:5/8;--k:.3333;--i:2">
+        <p class="ph">Stage 3</p><h3>Manufacture</h3>
+        <ul><li>Export cut list reports</li><li>Prepare summaries for loose materials</li><li>Release wall and floor panel PDFs</li><li>Generate CDT and BVN files for machinery</li></ul>
+      </div>
+      <div class="stage down" style="--c:6/9;--k:.6667;--i:3">
+        <p class="ph">Stage 4</p><h3>Delivery</h3>
+        <ul><li>Coordinate site with installation layouts</li><li>Track each lot released to site</li><li>Conduct site visits as required</li></ul>
+      </div>
+    </div>
   </section>
 
   <section id="types">
