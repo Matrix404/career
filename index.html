@@ -131,12 +131,24 @@
   .card .kinds { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
   .also { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
   #model .title { font-size: clamp(36px, 6.5cqi, 76px); text-wrap: balance; }
-  .viewer { position: relative; width: 100%; max-width: 980px; aspect-ratio: 16 / 10; margin-top: 28px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--panel); }
+  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: fit-content; max-width: 100%; margin-top: 20px; padding: 6px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+  .tab { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 600 14px var(--sans); white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
+  .tab::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .tab:hover { color: var(--fg); }
+  .tab[aria-selected="true"] { background: var(--c); color: var(--on, #1d1d1f); }
+  .tab[aria-selected="true"]::before { background: currentColor; opacity: .55; }
+  .tab:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+  .viewer { position: relative; width: 100%; max-width: 980px; aspect-ratio: 16 / 10; margin-top: 12px; border: 1px solid var(--line); border-top: 3px solid var(--c, var(--line)); border-radius: 18px; overflow: hidden; background: var(--panel); transition: border-color .2s; }
+  .viewer .pane { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+  .viewer .pane.on { visibility: visible; pointer-events: auto; }
   .viewer iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .viewer .launch { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border: 0; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
-  .viewer .launch .btn, .viewer-link { display: inline-block; padding: 12px 24px; border-radius: 999px; background: var(--accent); color: #1d1d1f; font-weight: 600; font-size: 16px; text-decoration: none; }
-  .viewer .launch small { color: var(--muted); font-size: 14px; }
+  .viewer .launch .btn, .viewer-link { display: inline-block; padding: 12px 24px; border-radius: 999px; background: var(--c, var(--accent)); color: var(--on, #1d1d1f); font-weight: 600; font-size: 16px; text-decoration: none; }
+  .viewer .launch small, .viewer .soon small { color: var(--muted); font-size: 14px; }
+  .viewer .soon { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .viewer .soon b { font-size: 20px; }
   .viewer-link { background: transparent; color: var(--accent-text); border: 1px solid var(--line); font-size: 14px; padding: 8px 18px; }
+  .viewer-link[hidden] { display: none; }
   @media (max-width: 600px) { .viewer { aspect-ratio: 3 / 4; } }
   footer { text-align: center; color: var(--muted); font-size: 13px; padding: 32px 0 48px; }
   @media (prefers-reduced-motion: no-preference) {
@@ -205,16 +217,12 @@
   </section>
 
   <section id="model">
-    <p class="eyebrow">A model I built</p>
-    <h2 class="title">Single-detached house A</h2>
-    <p class="line">Every stud, plate, joist and header of a two-storey home, as framed in hsbCAD. Drag to orbit, scroll to zoom, click a part for details.</p>
-    <div class="viewer" id="viewer">
-      <button class="launch" type="button" onclick="const v=document.getElementById('viewer');v.innerHTML='&lt;iframe src=&quot;house-a/&quot; title=&quot;Single-detached house A, 3D framing model&quot; allowfullscreen&gt;&lt;/iframe&gt;';">
-        <span class="btn">View in 3D</span>
-        <small>2,787 framing parts &middot; about 3 MB</small>
-      </button>
-    </div>
-    <a class="viewer-link" href="house-a/" target="_blank" rel="noopener">Open full screen &#8599;</a>
+    <p class="eyebrow">Models I built</p>
+    <h2 class="title" id="model-title">Single-detached house A</h2>
+    <p class="line">Framing models from hsbCAD, one for each housing type. Drag to orbit, scroll to zoom, click a part for details.</p>
+    <div class="tabs" role="tablist" aria-label="Model type" id="model-tabs"></div>
+    <div class="viewer" id="viewer"></div>
+    <a class="viewer-link" id="viewer-link" href="models/single-a/" target="_blank" rel="noopener">Open full screen &#8599;</a>
   </section>
 
   <section id="types">
@@ -438,6 +446,70 @@
   Promise.all([load('data.json'), load('map.json').catch(() => null)])
     .then(([data, geo]) => render(data, geo))
     .catch(() => { text('updated', 'unavailable (data.json could not be loaded)'); });
+})();
+</script>
+
+<script>
+/* Models I built: one tab per housing type. To add a model, put its viewer in a folder
+   (e.g. house-b/) and set `src` and `name` on its entry below. */
+(() => {
+  const MODELS = [
+    { type: 'Bungalow',          color: '--c-single', name: 'Bungalow A', src: 'models/bungalow-a/', note: '907 framing parts · under 1 MB' },
+    { type: 'Bungaloft',         color: '--c-single' },
+    { type: 'Single',            color: '--c-single', name: 'Single-detached house A', src: 'models/single-a/', note: '2,789 framing parts · about 2 MB' },
+    { type: 'Semi',              color: '--c-semi', name: 'Semi-detached house A', src: 'models/semi-a/', note: '2,689 framing parts · about 2 MB' },
+    { type: 'Town',              color: '--c-town', on: '#fff' },
+    { type: 'Rear-Lane Town',    color: '--c-town', on: '#fff' },
+    { type: 'Back-to-Back Town', color: '--c-town', on: '#fff' },
+    { type: 'Mid-Rise',          color: '--c-mid',  on: '#fff' },
+  ];
+  const tabs = document.getElementById('model-tabs'), viewer = document.getElementById('viewer');
+  const title = document.getElementById('model-title'), link = document.getElementById('viewer-link');
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+  const items = MODELS.map((m, i) => {
+    const tab = mk('button', 'tab', m.type);
+    tab.type = 'button'; tab.role = 'tab'; tab.id = 'tab-' + i;
+    tab.style.setProperty('--c', `var(${m.color})`);
+    if (m.on) tab.style.setProperty('--on', m.on);
+    const pane = mk('div', 'pane'); pane.role = 'tabpanel'; pane.setAttribute('aria-labelledby', tab.id);
+    if (m.src) {
+      const go = mk('button', 'launch'); go.type = 'button';
+      go.append(mk('span', 'btn', 'View in 3D'), mk('small', null, m.note || ''));
+      go.onclick = () => {            // load once; the iframe then stays alive when switching tabs
+        const f = mk('iframe'); f.src = m.src; f.title = m.name + ', 3D framing model'; f.allowFullscreen = true;
+        go.replaceWith(f);
+      };
+      pane.append(go);
+    } else {
+      const soon = mk('div', 'soon'); soon.append(mk('b', null, m.type), mk('small', null, 'Model coming soon'));
+      pane.append(soon);
+    }
+    tabs.append(tab); viewer.append(pane);
+    tab.onclick = () => select(i);
+    return { m, tab, pane };
+  });
+
+  function select(i, focus) {
+    items.forEach((it, j) => {
+      const on = i === j;
+      it.tab.setAttribute('aria-selected', on); it.tab.tabIndex = on ? 0 : -1;
+      it.pane.classList.toggle('on', on);
+    });
+    const { m, tab } = items[i];
+    viewer.style.setProperty('--c', `var(${m.color})`);
+    viewer.style.setProperty('--on', m.on || '#1d1d1f');
+    title.textContent = m.name || m.type;
+    link.hidden = !m.src; if (m.src) link.href = m.src;
+    tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (focus) tab.focus();
+  }
+  tabs.addEventListener('keydown', (e) => {   // arrow keys move between tabs
+    const cur = items.findIndex((it) => it.tab.getAttribute('aria-selected') === 'true');
+    const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (n) { e.preventDefault(); select((cur + n + items.length) % items.length, true); }
+  });
+  select(MODELS.findIndex((m) => m.src));   // open on the first type that has a model
 })();
 </script>
 </body>
