@@ -3,7 +3,7 @@
 Usage: python3 build_house.py input.ifc output.glb
 
 - keeps only the real storeys (skips any storey whose name starts with 'X' or '[X]')
-- keeps timber parts (members with an hsbCAD 'Beam type') and wall openings
+- keeps timber parts (members with an hsbCAD 'Beam type'); window/door openings are not drawn
 - drops DummyBeam and TSL-generated helper geometry (e.g. BP_WALL_LIFT_DRILLS)
 - keeps every panel in its real position; recentres the house, floor at y=0
 - re-centres each window/door opening inside its host wall's framing
@@ -127,7 +127,9 @@ for e in f.by_type("IfcProduct"):
     if e.is_a("IfcMember"):
         if "Beam type" not in d: skipped[f"TSL geometry ({e.Name})"] += 1; continue
         if d["Beam type"] == "DummyBeam": skipped["DummyBeam"] += 1; continue
-    elif not e.is_a("IfcOpeningElement"):
+    elif e.is_a("IfcOpeningElement"):
+        skipped["opening (not drawn)"] += 1; continue   # windows/doors left out to keep the view clean
+    else:
         skipped[e.is_a()] += 1; continue
     keep.append((e, st.Name, d))
 

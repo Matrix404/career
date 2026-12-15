@@ -7,17 +7,17 @@ All viewers share `lib/` (three.js r170, MIT licence).
 
 | Folder | Model | Parts |
 |---|---|---|
-| `bungalow-a/` | Bungalow | 907 |
-| `single-a/` | Single | 2,789 |
-| `semi-a/` | Semi | 2,689 |
+| `bungalow-a/` | Bungalow | 882 |
+| `single-a/` | Single | 2,735 |
+| `semi-a/` | Semi | 2,635 |
 
 ## Adding a model
 ```
 pip install ifcopenshell trimesh
 python models/tools/build_house.py <export>.ifc models/<new-folder>/house.glb
 ```
-Copy `index.html` from an existing model folder into the new folder and change the name (in `<title>` and `<h1>`)
-and the `--dot` colour. All viewer code is shared in `viewer/viewer.js` and `viewer/viewer.css`, so a change there
+Copy `index.html` from an existing model folder into the new folder and change the name (in `<title>` and `<h1>`).
+All viewer code is shared in `viewer/viewer.js` and `viewer/viewer.css`, so a change there
 applies to every model. Then add the model to the `MODELS` list near the bottom of the main `index.html`
 (`name`, `src: 'models/<new-folder>/'`, `note`).
 
