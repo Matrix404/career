@@ -216,7 +216,7 @@
 
   <section id="model">
     <p class="eyebrow">Models I built</p>
-    <h2 class="title" id="model-title">Single-detached house A</h2>
+    <h2 class="title" id="model-title">Single-Detached House</h2>
     <p class="line">Framing models from hsbCAD, one for each housing type. Drag to orbit, scroll to zoom, click a part for details.</p>
     <div class="tabs" role="tablist" aria-label="Model type" id="model-tabs"></div>
     <div class="viewer" id="viewer"></div>
@@ -449,24 +449,24 @@
 
 <script>
 /* Models I built: one tab per housing type. To add a model, put its viewer in a folder
-   (e.g. house-b/) and set `src` and `name` on its entry below. */
+   (e.g. house-b/) and set `src` and `note` on its entry below. */
 (() => {
   const MODELS = [
-    { type: 'Bungalow', name: 'Bungalow A', src: 'models/bungalow-a/', note: '907 framing parts · under 1 MB' },
-    { type: 'Bungaloft' },
-    { type: 'Single', name: 'Single-detached house A', src: 'models/single-a/', note: '2,789 framing parts · about 2 MB' },
-    { type: 'Semi', name: 'Semi-detached house A', src: 'models/semi-a/', note: '2,689 framing parts · about 2 MB' },
-    { type: 'Stacked Town' },
-    { type: 'Rear-Lane Town' },
-    { type: 'Back-to-Back Town', name: 'Back-to-back townhouse A', src: 'models/back-to-back-a/', note: '13,428 framing parts · about 9 MB' },
-    { type: 'Mid-Rise' },
+    { name: 'Bungalow',                     src: 'models/bungalow-a/',  note: '907 framing parts · under 1 MB' },
+    { name: 'Bungaloft' },
+    { name: 'Single-Detached House',        src: 'models/single-a/',    note: '2,789 framing parts · about 2 MB' },
+    { name: 'Semi-Detached House',          src: 'models/semi-a/',      note: '2,689 framing parts · about 2 MB' },
+    { name: 'Stacked Townhouse' },
+    { name: 'Rear-Lane Townhouse',          src: 'models/rear-lane-a/', note: '13,428 framing parts · about 9 MB' },
+    { name: 'Back-to-Back Townhouse' },
+    { name: 'Six-Storey Mid-Rise Building' },
   ];
   const tabs = document.getElementById('model-tabs'), viewer = document.getElementById('viewer');
   const title = document.getElementById('model-title'), link = document.getElementById('viewer-link');
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
   const items = MODELS.map((m, i) => {
-    const tab = mk('button', 'tab', m.type);
+    const tab = mk('button', 'tab', m.name);
     tab.type = 'button'; tab.role = 'tab'; tab.id = 'tab-' + i;
     const pane = mk('div', 'pane'); pane.role = 'tabpanel'; pane.setAttribute('aria-labelledby', tab.id);
     if (m.src) {
@@ -478,7 +478,7 @@
       };
       pane.append(go);
     } else {
-      const soon = mk('div', 'soon'); soon.append(mk('b', null, m.type), mk('small', null, 'Model coming soon'));
+      const soon = mk('div', 'soon'); soon.append(mk('b', null, m.name), mk('small', null, 'Model coming soon'));
       pane.append(soon);
     }
     tabs.append(tab); viewer.append(pane);
@@ -493,7 +493,7 @@
       it.pane.classList.toggle('on', on);
     });
     const { m, tab } = items[i];
-    title.textContent = m.name || m.type;
+    title.textContent = m.name;
     link.hidden = !m.src; if (m.src) link.href = m.src;
     if (focus) tab.focus();
   }
