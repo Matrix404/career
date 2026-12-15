@@ -3,7 +3,7 @@
 Usage: python3 build_house.py input.ifc output.glb
 
 - keeps only the real storeys (skips any storey whose name starts with 'X' or '[X]')
-- keeps timber parts (members with an hsbCAD 'Beam type'); window/door openings are not drawn
+- keeps timber parts (members with an hsbCAD 'Beam type') and wall openings
 - drops DummyBeam and TSL-generated helper geometry (e.g. BP_WALL_LIFT_DRILLS)
 - keeps every panel in its real position; recentres the house, floor at y=0
 - re-centres each window/door opening inside its host wall's framing
@@ -127,9 +127,7 @@ for e in f.by_type("IfcProduct"):
     if e.is_a("IfcMember"):
         if "Beam type" not in d: skipped[f"TSL geometry ({e.Name})"] += 1; continue
         if d["Beam type"] == "DummyBeam": skipped["DummyBeam"] += 1; continue
-    elif e.is_a("IfcOpeningElement"):
-        skipped["opening (not drawn)"] += 1; continue   # windows/doors left out to keep the view clean
-    else:
+    elif not e.is_a("IfcOpeningElement"):
         skipped[e.is_a()] += 1; continue
     keep.append((e, st.Name, d))
 
@@ -175,7 +173,8 @@ allv = np.vstack([p["v"] for p in parts]) @ TO_YUP[:3, :3].T
 lo, hi = allv.min(0), allv.max(0)
 shift = np.array([-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2])
 
-LEVEL = {"0 - BASEMENT FLOOR": "Basement", "1 - GROUND FLOOR": "Ground floor", "2 - SECOND FLOOR": "Second floor"}
+LEVEL = {"0 - BASEMENT FLOOR": "Basement", "1 - GROUND FLOOR": "Ground floor", "2 - SECOND FLOOR": "Second floor",
+         "3 - THIRD FLOOR": "Third floor", "4 - FOURTH FLOOR": "Fourth floor", "5 - FIFTH FLOOR": "Fifth floor", "6 - SIXTH FLOOR": "Sixth floor"}
 mats = {r: PBRMaterial(name=r, baseColorFactor=c, metallicFactor=0.0, roughnessFactor=0.8,
                        alphaMode="BLEND" if c[3] < 1 else "OPAQUE", doubleSided=True)
         for r, c in COLORS.items()}

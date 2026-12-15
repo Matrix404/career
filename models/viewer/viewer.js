@@ -5,6 +5,15 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const MODEL = "house.glb";
+// Layers: model-wide on/off switches. Steel is only here (not in the tree).
+const LAYERS = {
+  "Openings":         { roles: ["Opening"],              on: true },
+  "Sheathing":        { roles: ["Sheathing"],            on: true },
+  "Steel Components": { roles: ["Column", "SteelBeam"],  on: true },
+};
+const layerOf = {};
+for (const [k, v] of Object.entries(LAYERS)) v.roles.forEach(r => layerOf[r] = k);
+const isSteel = (role) => layerOf[role] === "Steel Components";
 const hidden = new Set();   // tree keys switched off: "storey", "storey/group", "storey/group/panel"
 
 // --- scene ---
@@ -37,7 +46,7 @@ function frame() {
 }
 
 function applyVisibility() {
-  parts.forEach(p => p.mesh.visible = !p.keys.some(k => hidden.has(k)));
+  parts.forEach(p => p.mesh.visible = !p.keys.some(k => hidden.has(k)) && (!p.layer || LAYERS[p.layer].on));
   refreshBulbs();
 }
 
@@ -80,9 +89,22 @@ function addNode(ul, key, label, count, depth, hasKids) {
   const sub = document.createElement("ul"); sub.className = "tree"; li.appendChild(sub);
   return sub;
 }
+function buildLayers() {
+  const box = document.getElementById("layers");
+  for (const [name, L] of Object.entries(LAYERS)) {
+    if (!parts.some(p => p.layer === name)) continue;   // e.g. no steel in this model
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = `<span class="tw leaf"></span><button class="bulb" title="Show / hide" aria-label="Show / hide"></button><span class="lbl"></span>`;
+    row.querySelector(".lbl").textContent = name;
+    const bulb = row.querySelector(".bulb");
+    const flip = () => { L.on = !L.on; bulb.classList.toggle("off", !L.on); row.classList.toggle("dim", !L.on); applyVisibility(); };
+    bulb.onclick = flip; row.querySelector(".lbl").onclick = flip;
+    box.appendChild(row);
+  }
+}
 function buildTree() {
   const t = {};
-  for (const p of parts) (((t[p.storey] ??= {})[p.group] ??= {})[p.panel] ??= []).push(p);
+  for (const p of parts) if (!isSteel(p.info.role)) (((t[p.storey] ??= {})[p.group] ??= {})[p.panel] ??= []).push(p);
   const root = document.getElementById("tree");
   const n = (o) => Array.isArray(o) ? o.length : Object.values(o).reduce((a, v) => a + n(v), 0);
   for (const s of Object.keys(t).sort()) {
@@ -129,11 +151,13 @@ new GLTFLoader().load(MODEL, gltf => {
     if (o.material.transparent) { o.material.depthWrite = false; o.renderOrder = 1; }
     storeys.add(storey);
     const group = grp || panelGroup(panel, role);
-    const keys = [storey, `${storey}/${group}`]; if (panel) keys.push(`${storey}/${group}/${panel}`);
-    parts.push({ mesh: o, mat: o.material, storey, group, panel, keys,
+    // steel hides with its storey but is otherwise switched from Layers, not the tree
+    const keys = isSteel(role) ? [storey] : [storey, `${storey}/${group}`]; if (panel && !isSteel(role)) keys.push(`${storey}/${group}/${panel}`);
+    parts.push({ mesh: o, mat: o.material, storey, group, panel, keys, layer: layerOf[role],
                  info: { role, panel, group, type, grade, length, id } });
   });
   buildTree();
+  buildLayers();
   applyVisibility(); frame();
   document.getElementById("loading").remove();
   window.__modelReady = { parts: parts.length, storeys: [...storeys] };   // used by automated test

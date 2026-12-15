@@ -131,8 +131,8 @@
   .card .kinds { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
   .also { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
   #model .title { font-size: clamp(36px, 6.5cqi, 76px); text-wrap: balance; }
-  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; width: 100%; max-width: 980px; margin-top: 24px; }
-  .tab { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); font: clamp(14px, 1.9cqi, 17px) var(--sans); white-space: nowrap; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 6px; width: 100%; max-width: 980px; margin-top: 24px; }
+  .tab { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); font: clamp(14px, 1.8cqi, 16px) var(--sans); white-space: nowrap; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
   @media (hover: hover) { .tab:hover { border-color: var(--accent); } }
   .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #1d1d1f; font-weight: 600; }
   .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -451,15 +451,14 @@
 /* Models I built: one tab per housing type. To add a model, put its viewer in a folder
    (e.g. house-b/) and set `src` and `name` on its entry below. */
 (() => {
-  const MODEL_VERSION = '4';   // bump after updating any model so browsers load the new copy
   const MODELS = [
-    { type: 'Bungalow', name: 'Bungalow A', src: 'models/bungalow-a/', note: '882 framing parts · under 1 MB' },
+    { type: 'Bungalow', name: 'Bungalow A', src: 'models/bungalow-a/', note: '907 framing parts · under 1 MB' },
     { type: 'Bungaloft' },
-    { type: 'Single', name: 'Single-detached house A', src: 'models/single-a/', note: '2,735 framing parts · about 2 MB' },
-    { type: 'Semi', name: 'Semi-detached house A', src: 'models/semi-a/', note: '2,635 framing parts · about 2 MB' },
-    { type: 'Town' },
+    { type: 'Single', name: 'Single-detached house A', src: 'models/single-a/', note: '2,789 framing parts · about 2 MB' },
+    { type: 'Semi', name: 'Semi-detached house A', src: 'models/semi-a/', note: '2,689 framing parts · about 2 MB' },
+    { type: 'Stacked Town' },
     { type: 'Rear-Lane Town' },
-    { type: 'Back-to-Back Town' },
+    { type: 'Back-to-Back Town', name: 'Back-to-back townhouse A', src: 'models/back-to-back-a/', note: '13,428 framing parts · about 9 MB' },
     { type: 'Mid-Rise' },
   ];
   const tabs = document.getElementById('model-tabs'), viewer = document.getElementById('viewer');
@@ -474,7 +473,7 @@
       const go = mk('button', 'launch'); go.type = 'button';
       go.append(mk('span', 'btn', 'View in 3D'), mk('small', null, m.note || ''));
       go.onclick = () => {            // load once; the iframe then stays alive when switching tabs
-        const f = mk('iframe'); f.src = m.src + '?v=' + MODEL_VERSION; f.title = m.name + ', 3D framing model'; f.allowFullscreen = true;
+        const f = mk('iframe'); f.src = m.src; f.title = m.name + ', 3D framing model'; f.allowFullscreen = true;
         go.replaceWith(f);
       };
       pane.append(go);
