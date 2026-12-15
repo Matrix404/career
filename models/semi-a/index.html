@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Semi-detached house A - framing model</title>
+<title>Semi - framing model</title>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #222; }
   #view { position: fixed; inset: 0; background: linear-gradient(#eef2f5, #d9dfe4); }
@@ -24,12 +24,11 @@
   .row .tw.leaf { visibility: hidden; }
   .row .lbl { flex: 1; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .n { color: #99a; font-size: 11px; }
+  :root { --dot: #5AC8FA; }   /* matches this model type's colour on the main page */
   .bulb { width: 20px; height: 20px; flex: none; border: 0; margin: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
-  .bulb svg { width: 15px; height: 15px; }
-  .bulb path.glass { fill: #f6d55c; stroke: #b8901c; }
-  .bulb.off path.glass { fill: #e4e6ea; stroke: #9aa0a8; }
-  .bulb.part path.glass { fill: url(#half); stroke: #b8901c; }
-  .bulb path.base { fill: #9aa0a8; }
+  .bulb::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); box-shadow: inset 0 0 0 1.5px var(--dot); }
+  .bulb.off::after { background: transparent; box-shadow: inset 0 0 0 1.5px #b4b9c0; }
+  .bulb.part::after { background: linear-gradient(90deg, var(--dot) 50%, transparent 50%); }
   .row.dim .lbl { color: #99a; }
   #controls h1 { font-size: 15px; margin: 0 0 8px; }
   #controls h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #667; margin: 12px 0 4px; }
@@ -49,9 +48,8 @@
 </head>
 <body>
 <div id="view"></div>
-<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="half" x1="0" x2="1"><stop offset=".5" stop-color="#f6d55c"/><stop offset=".5" stop-color="#e4e6ea"/></linearGradient></defs></svg>
 <div id="controls" class="panel">
-  <div class="head"><h1>Semi-detached house A</h1><button id="fold" title="Hide or show the panel">Hide</button></div>
+  <div class="head"><h1>Semi</h1><button id="fold" title="Hide or show the panel">Hide</button></div>
   <div id="body">
     <h2>Model</h2>
     <ul class="tree" id="tree"></ul>
@@ -116,7 +114,6 @@ function applyVisibility() {
 }
 
 // --- model tree (storey > group > panel), like the hsbCAD model explorer ---
-const BULB = '<svg viewBox="0 0 16 16"><path class="glass" stroke-width="1" d="M8 1.2a4.6 4.6 0 0 0-2.7 8.3c.5.4.8.9.8 1.5v.7h3.8V11c0-.6.3-1.1.8-1.5A4.6 4.6 0 0 0 8 1.2z"/><path class="base" d="M6.1 12.6h3.8v1.1H6.1zM6.6 14.2h2.8l-.4 1H7z"/></svg>';
 const nodes = [];   // { key, parent, bulb, row, depth }
 const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 const under = (key) => nodes.filter(n => n.key.startsWith(key + "/"));
@@ -140,7 +137,7 @@ function addNode(ul, key, label, count, depth, hasKids) {
   const li = document.createElement("li");
   if (depth > 0) li.className = "shut";
   li.innerHTML = `<div class="row"><span class="tw ${hasKids ? "" : "leaf"}">&#9654;</span>` +
-    `<button class="bulb" title="Show / hide">${BULB}</button><span class="lbl"></span><span class="n">${count}</span></div>`;
+    `<button class="bulb" title="Show / hide" aria-label="Show / hide"></button><span class="lbl"></span><span class="n">${count}</span></div>`;
   const row = li.firstChild, bulb = row.querySelector(".bulb");
   row.querySelector(".lbl").textContent = label;
   const toggle = () => li.classList.toggle("shut");

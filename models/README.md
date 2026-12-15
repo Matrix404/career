@@ -7,9 +7,9 @@ All viewers share `lib/` (three.js r170, MIT licence).
 
 | Folder | Model | Parts |
 |---|---|---|
-| `bungalow-a/` | Bungalow A | 907 |
-| `single-a/` | Single-detached house A | 2,789 |
-| `semi-a/` | Semi-detached house A | 2,689 |
+| `bungalow-a/` | Bungalow | 907 |
+| `single-a/` | Single | 2,789 |
+| `semi-a/` | Semi | 2,689 |
 
 ## Adding a model
 ```
