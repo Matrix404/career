@@ -131,19 +131,17 @@
   .card .kinds { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
   .also { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
   #model .title { font-size: clamp(36px, 6.5cqi, 76px); text-wrap: balance; }
-  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: fit-content; max-width: 100%; margin-top: 20px; padding: 6px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
-  .tab { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 600 14px var(--sans); white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
-  .tab::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-  .tab:hover { color: var(--fg); }
-  .tab[aria-selected="true"] { background: var(--c); color: var(--on, #1d1d1f); }
-  .tab[aria-selected="true"]::before { background: currentColor; opacity: .55; }
-  .tab:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
-  .viewer { position: relative; width: 100%; max-width: 980px; aspect-ratio: 16 / 10; margin-top: 12px; border: 1px solid var(--line); border-top: 3px solid var(--c, var(--line)); border-radius: 18px; overflow: hidden; background: var(--panel); transition: border-color .2s; }
+  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; width: 100%; max-width: 980px; margin-top: 24px; }
+  .tab { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); font: clamp(14px, 1.9cqi, 17px) var(--sans); white-space: nowrap; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+  @media (hover: hover) { .tab:hover { border-color: var(--accent); } }
+  .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #1d1d1f; font-weight: 600; }
+  .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .viewer { position: relative; width: 100%; max-width: 980px; aspect-ratio: 16 / 10; margin-top: 12px; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 18px; overflow: hidden; background: var(--panel); }
   .viewer .pane { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
   .viewer .pane.on { visibility: visible; pointer-events: auto; }
   .viewer iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .viewer .launch { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border: 0; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
-  .viewer .launch .btn, .viewer-link { display: inline-block; padding: 12px 24px; border-radius: 999px; background: var(--c, var(--accent)); color: var(--on, #1d1d1f); font-weight: 600; font-size: 16px; text-decoration: none; }
+  .viewer .launch .btn, .viewer-link { display: inline-block; padding: 12px 24px; border-radius: 999px; background: var(--accent); color: #1d1d1f; font-weight: 600; font-size: 16px; text-decoration: none; }
   .viewer .launch small, .viewer .soon small { color: var(--muted); font-size: 14px; }
   .viewer .soon { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
   .viewer .soon b { font-size: 20px; }
@@ -455,14 +453,14 @@
 (() => {
   const MODEL_VERSION = '4';   // bump after updating any model so browsers load the new copy
   const MODELS = [
-    { type: 'Bungalow',          color: '--c-single', name: 'Bungalow A', src: 'models/bungalow-a/', note: '882 framing parts · under 1 MB' },
-    { type: 'Bungaloft',         color: '--c-single' },
-    { type: 'Single',            color: '--c-single', name: 'Single-detached house A', src: 'models/single-a/', note: '2,735 framing parts · about 2 MB' },
-    { type: 'Semi',              color: '--c-semi', name: 'Semi-detached house A', src: 'models/semi-a/', note: '2,635 framing parts · about 2 MB' },
-    { type: 'Town',              color: '--c-town', on: '#fff' },
-    { type: 'Rear-Lane Town',    color: '--c-town', on: '#fff' },
-    { type: 'Back-to-Back Town', color: '--c-town', on: '#fff' },
-    { type: 'Mid-Rise',          color: '--c-mid',  on: '#fff' },
+    { type: 'Bungalow', name: 'Bungalow A', src: 'models/bungalow-a/', note: '882 framing parts · under 1 MB' },
+    { type: 'Bungaloft' },
+    { type: 'Single', name: 'Single-detached house A', src: 'models/single-a/', note: '2,735 framing parts · about 2 MB' },
+    { type: 'Semi', name: 'Semi-detached house A', src: 'models/semi-a/', note: '2,635 framing parts · about 2 MB' },
+    { type: 'Town' },
+    { type: 'Rear-Lane Town' },
+    { type: 'Back-to-Back Town' },
+    { type: 'Mid-Rise' },
   ];
   const tabs = document.getElementById('model-tabs'), viewer = document.getElementById('viewer');
   const title = document.getElementById('model-title'), link = document.getElementById('viewer-link');
@@ -471,8 +469,6 @@
   const items = MODELS.map((m, i) => {
     const tab = mk('button', 'tab', m.type);
     tab.type = 'button'; tab.role = 'tab'; tab.id = 'tab-' + i;
-    tab.style.setProperty('--c', `var(${m.color})`);
-    if (m.on) tab.style.setProperty('--on', m.on);
     const pane = mk('div', 'pane'); pane.role = 'tabpanel'; pane.setAttribute('aria-labelledby', tab.id);
     if (m.src) {
       const go = mk('button', 'launch'); go.type = 'button';
@@ -498,11 +494,8 @@
       it.pane.classList.toggle('on', on);
     });
     const { m, tab } = items[i];
-    viewer.style.setProperty('--c', `var(${m.color})`);
-    viewer.style.setProperty('--on', m.on || '#1d1d1f');
     title.textContent = m.name || m.type;
     link.hidden = !m.src; if (m.src) link.href = m.src;
-    tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     if (focus) tab.focus();
   }
   tabs.addEventListener('keydown', (e) => {   // arrow keys move between tabs
