@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bungalow A - framing model</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #222; }
+  #view { position: fixed; inset: 0; background: linear-gradient(#eef2f5, #d9dfe4); }
+  .panel { position: fixed; background: #ffffffe8; border-radius: 10px; box-shadow: 0 2px 10px #0002; padding: 12px 14px; }
+  #controls { top: 12px; left: 12px; width: 230px; max-height: calc(100% - 48px); display: flex; flex-direction: column; }
+  #controls .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #controls .head h1 { margin: 0; }
+  #fold { width: auto; margin: 0; padding: 2px 8px; font-size: 12px; }
+  #body { overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
+  #controls.folded #body { display: none; }
+  .tree { margin: 0; padding: 0; list-style: none; }
+  .tree .tree { padding-left: 14px; }
+  .tree li.shut > .tree { display: none; }
+  .row { display: flex; align-items: center; gap: 4px; padding: 1px 2px; border-radius: 4px; user-select: none; }
+  .row:hover { background: #0000000d; }
+  .row .tw { width: 14px; flex: none; text-align: center; color: #889; cursor: pointer; font-size: 10px; transition: transform .15s; }
+  li:not(.shut) > .row .tw { transform: rotate(90deg); }
+  .row .tw.leaf { visibility: hidden; }
+  .row .lbl { flex: 1; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .n { color: #99a; font-size: 11px; }
+  .bulb { width: 20px; height: 20px; flex: none; border: 0; margin: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .bulb svg { width: 15px; height: 15px; }
+  .bulb path.glass { fill: #f6d55c; stroke: #b8901c; }
+  .bulb.off path.glass { fill: #e4e6ea; stroke: #9aa0a8; }
+  .bulb.part path.glass { fill: url(#half); stroke: #b8901c; }
+  .bulb path.base { fill: #9aa0a8; }
+  .row.dim .lbl { color: #99a; }
+  #controls h1 { font-size: 15px; margin: 0 0 8px; }
+  #controls h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #667; margin: 12px 0 4px; }
+  #controls label { display: flex; align-items: center; gap: 8px; padding: 2px 0; cursor: pointer; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; border: 1px solid #0003; }
+  button { margin-top: 10px; width: 100%; padding: 6px; border: 1px solid #bbb; border-radius: 6px; background: #fff; cursor: pointer; }
+  #info { bottom: 12px; left: 12px; min-width: 210px; display: none; }
+  #info b { display: block; margin-bottom: 4px; }
+  #info td:first-child { color: #667; padding-right: 10px; }
+  #loading { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+  #hint { bottom: 12px; right: 12px; font-size: 12px; color: #556; }
+  @media (max-width: 600px) { #controls { width: 190px; font-size: 13px; } #hint { display: none; } }
+</style>
+<script type="importmap">
+  { "imports": { "three": "../lib/three.module.min.js", "three/addons/": "../lib/addons/" } }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="half" x1="0" x2="1"><stop offset=".5" stop-color="#f6d55c"/><stop offset=".5" stop-color="#e4e6ea"/></linearGradient></defs></svg>
+<div id="controls" class="panel">
+  <div class="head"><h1>Bungalow A</h1><button id="fold" title="Hide or show the panel">Hide</button></div>
+  <div id="body">
+    <h2>Model</h2>
+    <ul class="tree" id="tree"></ul>
+    <h2>Layers</h2>
+    <div id="layers"></div>
+    <button id="reset">Reset view</button>
+  </div>
+</div>
+<div id="info" class="panel"></div>
+<div id="loading" class="panel">Loading model…</div>
+<div id="hint" class="panel">Drag to rotate · right-drag to pan · scroll to zoom · click a part for details</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const MODEL = "house.glb";
+const LAYERS = {   // layer group -> part roles written by build_house.py
+  "Wall framing":  { roles: ["Stud", "Plate", "Header", "Sill", "Filler"], color: "#cc6600", on: true },
+  "Floor framing": { roles: ["Joist", "Rim", "Beam", "Blocking"],          color: "#dba85c", on: true },
+  "Sheathing":     { roles: ["Sheathing"],                                 color: "#e6d9b3", on: true },
+  "Steel":         { roles: ["Column", "SteelBeam"],                       color: "#8c949e", on: true },
+  "Openings":      { roles: ["Opening"],                                   color: "#4da6ff", on: true },
+};
+const roleToLayer = {};
+for (const [k, v] of Object.entries(LAYERS)) v.roles.forEach(r => roleToLayer[r] = k);
+const hidden = new Set();   // tree keys switched off: "storey", "storey/group", "storey/group/panel"
+
+// --- scene ---
+const host = document.getElementById("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+host.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 500);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(20, 30, 15); scene.add(sun);
+const grid = new THREE.GridHelper(40, 40, 0x99a3ad, 0xc4cbd2); scene.add(grid);
+
+let home = null;
+const parts = [];   // { mesh, storey, layer, info }
+
+function frame() {
+  const box = new THREE.Box3();
+  parts.forEach(p => { if (p.mesh.visible) box.expandByObject(p.mesh); });
+  if (box.isEmpty()) return;
+  const c = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() / 2;
+  controls.target.copy(c);
+  const vf = THREE.MathUtils.degToRad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
+  const dist = r / Math.sin(Math.min(vf, hf)) * 1.05;   // fit the whole house in portrait screens too
+  camera.position.copy(c).add(new THREE.Vector3(1, 0.7, 1.2).normalize().multiplyScalar(Math.max(dist, r * 2.4)));
+  camera.updateProjectionMatrix(); controls.update();
+}
+
+function applyVisibility() {
+  parts.forEach(p => p.mesh.visible = !p.keys.some(k => hidden.has(k)) && LAYERS[p.layer]?.on !== false);
+  refreshBulbs();
+}
+
+// --- model tree (storey > group > panel), like the hsbCAD model explorer ---
+const BULB = '<svg viewBox="0 0 16 16"><path class="glass" stroke-width="1" d="M8 1.2a4.6 4.6 0 0 0-2.7 8.3c.5.4.8.9.8 1.5v.7h3.8V11c0-.6.3-1.1.8-1.5A4.6 4.6 0 0 0 8 1.2z"/><path class="base" d="M6.1 12.6h3.8v1.1H6.1zM6.6 14.2h2.8l-.4 1H7z"/></svg>';
+const nodes = [];   // { key, parent, bulb, row, depth }
+const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true });
+const under = (key) => nodes.filter(n => n.key.startsWith(key + "/"));
+function setHidden(key, off) {
+  for (const k of [key, ...under(key).map(n => n.key)]) off ? hidden.add(k) : hidden.delete(k);
+  // a parent shown again shows its whole branch; a parent stays "on" while any child is on
+  if (!off) { let k = key; while (k.includes("/")) { k = k.slice(0, k.lastIndexOf("/")); hidden.delete(k); } }
+  applyVisibility();
+}
+function refreshBulbs() {
+  for (const n of nodes) {
+    const offSelf = hidden.has(n.key) || nodes.some(m => hidden.has(m.key) && n.key.startsWith(m.key + "/"));
+    const kids = under(n.key);
+    const someOff = kids.some(k => hidden.has(k.key));
+    n.bulb.classList.toggle("off", offSelf);
+    n.bulb.classList.toggle("part", !offSelf && someOff);
+    n.row.classList.toggle("dim", offSelf);
+  }
+}
+function addNode(ul, key, label, count, depth, hasKids) {
+  const li = document.createElement("li");
+  if (depth > 0) li.className = "shut";
+  li.innerHTML = `<div class="row"><span class="tw ${hasKids ? "" : "leaf"}">&#9654;</span>` +
+    `<button class="bulb" title="Show / hide">${BULB}</button><span class="lbl"></span><span class="n">${count}</span></div>`;
+  const row = li.firstChild, bulb = row.querySelector(".bulb");
+  row.querySelector(".lbl").textContent = label;
+  const toggle = () => li.classList.toggle("shut");
+  row.querySelector(".tw").onclick = toggle;
+  row.querySelector(".lbl").onclick = hasKids ? toggle : () => focusOn(key);
+  row.querySelector(".lbl").ondblclick = () => focusOn(key);
+  bulb.onclick = () => setHidden(key, !(hidden.has(key) || bulb.classList.contains("off")));
+  row.onmouseenter = () => hover(key); row.onmouseleave = () => hover(null);
+  ul.appendChild(li);
+  nodes.push({ key, bulb, row });
+  if (!hasKids) return null;
+  const sub = document.createElement("ul"); sub.className = "tree"; li.appendChild(sub);
+  return sub;
+}
+function buildTree() {
+  const t = {};
+  for (const p of parts) (((t[p.storey] ??= {})[p.group] ??= {})[p.panel] ??= []).push(p);
+  const root = document.getElementById("tree");
+  const n = (o) => Array.isArray(o) ? o.length : Object.values(o).reduce((a, v) => a + n(v), 0);
+  for (const s of Object.keys(t).sort()) {
+    const sUl = addNode(root, s, s, n(t[s]), 0, true);
+    for (const g of Object.keys(t[s]).sort()) {
+      const panels = Object.keys(t[s][g]).filter(Boolean).sort(natural);
+      const gUl = addNode(sUl, `${s}/${g}`, g, n(t[s][g]), 1, panels.length > 0);
+      for (const pn of panels) addNode(gUl, `${s}/${g}/${pn}`, pn, t[s][g][pn].length, 2, false);
+    }
+  }
+}
+// hover a tree row: tint its parts; click a panel name (or double-click any row): zoom to it
+const hoverMat = new THREE.MeshBasicMaterial({ color: 0x00c8ff, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+let hovered = [];
+function hover(key) {
+  hovered.forEach(p => { if (p.mesh !== selected) p.mesh.material = p.mat; }); hovered = [];
+  if (!key) return;
+  hovered = parts.filter(p => p.keys.includes(key) && p.mesh.visible);
+  hovered.forEach(p => { if (p.mesh !== selected) p.mesh.material = hoverMat; });
+}
+function focusOn(key) {
+  const box = new THREE.Box3();
+  parts.forEach(p => { if (p.keys.includes(key) && p.mesh.visible) box.expandByObject(p.mesh); });
+  if (box.isEmpty()) return;
+  const c = box.getCenter(new THREE.Vector3()), r = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 1.5);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  controls.target.copy(c); camera.position.copy(c).add(dir.multiplyScalar(r * 2.6)); controls.update();
+}
+
+function checkbox(parent, text, color, checked, onchange) {
+  const l = document.createElement("label");
+  l.innerHTML = `<input type="checkbox" ${checked ? "checked" : ""}>` +
+                (color ? `<span class="sw" style="background:${color}"></span>` : "") + `<span>${text}</span>`;
+  l.querySelector("input").addEventListener("change", e => onchange(e.target.checked));
+  parent.appendChild(l);
+}
+
+new GLTFLoader().load(MODEL, gltf => {
+  scene.add(gltf.scene);
+  const storeys = new Set();
+  const panelGroup = (panel, role) => ["Column", "SteelBeam"].includes(role) ? "Steel Elements"
+    : /^[A-Z]-?[A-Z]?[FB]\d|^[FB]D?\d/.test(panel) ? "Decking" : panel ? "Walls" : "Other";   // fallback for older house.glb files
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    // node name: storey|role|panel|beam type|grade|length mm|ifc id|group
+    // three.js sanitises o.name (spaces, dots, slashes), so read the original glTF node name
+    const nameOf = obj => { const a = gltf.parser.associations.get(obj);
+      return a && a.nodes !== undefined ? gltf.parser.json.nodes[a.nodes].name : null; };
+    const name = nameOf(o) || nameOf(o.parent) || o.name || "";
+    const [storey, role, panel, type, grade, length, id, grp] = name.split("|");
+    if (!role) return;
+    if (o.material.transparent) { o.material.depthWrite = false; o.renderOrder = 1; }
+    storeys.add(storey);
+    const group = grp || panelGroup(panel, role);
+    const keys = [storey, `${storey}/${group}`]; if (panel) keys.push(`${storey}/${group}/${panel}`);
+    parts.push({ mesh: o, mat: o.material, storey, group, panel, keys, layer: roleToLayer[role] || "Wall framing",
+                 info: { role, panel, group, type, grade, length, id } });
+  });
+  buildTree();
+  for (const [k, v] of Object.entries(LAYERS))
+    checkbox(document.getElementById("layers"), k, v.color, v.on, on => { v.on = on; applyVisibility(); });
+  applyVisibility(); frame();
+  document.getElementById("loading").remove();
+  window.__modelReady = { parts: parts.length, storeys: [...storeys] };   // used by automated test
+}, undefined, err => {
+  document.getElementById("loading").textContent = "Could not load " + MODEL + ": " + err.message;
+});
+
+// --- click to identify ---
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null, selected = null, savedMat = null;
+const hiMat = new THREE.MeshBasicMaterial({ color: 0x00c8ff, side: THREE.DoubleSide });
+renderer.domElement.addEventListener("pointerdown", e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(parts.filter(p => p.mesh.visible).map(p => p.mesh), false);
+  const hit = hits.find(h => !h.object.material.transparent) || hits[0];   // prefer solid lumber behind sheathing
+  if (selected) selected.material = parts.find(q => q.mesh === selected).mat;
+  const box = document.getElementById("info");
+  if (!hit) { selected = null; box.style.display = "none"; return; }
+  selected = hit.object; selected.material = hiMat;
+  const p = parts.find(q => q.mesh === selected).info;
+  const rows = [["Panel", p.panel ? `${p.panel} (${p.group})` : p.group], ["Type", p.type], ["Grade", p.grade], ["Length", p.length ? p.length + " mm" : ""], ["IFC id", "#" + p.id]]
+    .filter(r => r[1]).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+  box.innerHTML = `<b>${p.role}</b><table>${rows}</table>`;
+  box.style.display = "block";
+});
+
+document.getElementById("reset").addEventListener("click", frame);
+document.getElementById("fold").addEventListener("click", e => {
+  const c = document.getElementById("controls"); c.classList.toggle("folded");
+  e.target.textContent = c.classList.contains("folded") ? "Show" : "Hide";
+});
+if (innerWidth < 600) document.getElementById("fold").click();   // start folded on small screens
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>
