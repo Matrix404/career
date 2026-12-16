@@ -11,7 +11,7 @@ Usage: python3 build_house.py input.ifc output.glb
   (group = Walls / Decking / Steel Elements, as in the hsbCAD model tree)
   so a viewer can show a storey > group > panel tree, toggle layers and show part info on click
 """
-import sys, collections
+import sys, collections, re
 import numpy as np
 import trimesh
 from trimesh.visual.material import PBRMaterial
@@ -145,8 +145,27 @@ for e, st, d in keep:
         d = dict(d, **{"Beam type": "Steel column", "Grade": 'Round steel 3-1/2"'})
     elif is_steel_beam(e, d, v):
         v, t, depth, bf = i_beam(v); role = "SteelBeam"
-        d = dict(d, **{"Beam type": "Steel beam", "Grade": f"Steel W-shape ~{depth*1000:.0f} x {bf*1000:.0f} mm"})
+        sec = (d.get("Name") or "").strip()   # hsbCAD often names the section, e.g. "W8x18"
+        grade = f"Steel {sec}" if re.fullmatch(r"W\d+\s*[xX]\s*\d+(\.\d+)?", sec) else f"Steel W-shape ~{depth*1000:.0f} x {bf*1000:.0f} mm"
+        d = dict(d, **{"Beam type": "Steel beam", "Grade": grade})
     parts.append(dict(e=e, storey=st, d=d, role=role, v=v, t=t, panel=panel_of(e)))
+
+# --- loose parts in an unrecognised storey (e.g. hsbCAD "FreeObjects"): move them to the real storey
+#     they stand on = the highest storey whose walls start at or below the part's base (+300 mm)
+KNOWN = {"0 - BASEMENT FLOOR", "1 - GROUND FLOOR", "2 - SECOND FLOOR", "3 - THIRD FLOOR", "4 - FOURTH FLOOR",
+         "5 - FIFTH FLOOR", "6 - SIXTH FLOOR", "1 - LOWER FLOOR", "2 - MAIN FLOOR", "3 - UPPER FLOOR",
+         "4 - TERRACE FLOOR", "5 - ROOF"}
+wall_base = {}
+for p in parts:
+    if p["storey"] in KNOWN and p["role"] in ("Stud", "Plate"):
+        wall_base[p["storey"]] = min(wall_base.get(p["storey"], 9e9), p["v"][:, 2].min())
+reassigned = collections.Counter()
+for p in parts:
+    if p["storey"] in KNOWN or not wall_base: continue
+    z = p["v"][:, 2].min()
+    below = [s for s, b in wall_base.items() if b <= z + 0.3]
+    new = max(below, key=wall_base.get) if below else min(wall_base, key=wall_base.get)
+    reassigned[(p["storey"], new)] += 1; p["storey"] = new
 
 # --- centre each opening inside its host wall framing (hsbCAD offsets it to one face) ---
 by_wall = collections.defaultdict(list)
@@ -174,7 +193,10 @@ lo, hi = allv.min(0), allv.max(0)
 shift = np.array([-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2])
 
 LEVEL = {"0 - BASEMENT FLOOR": "Basement", "1 - GROUND FLOOR": "Ground floor", "2 - SECOND FLOOR": "Second floor",
-         "3 - THIRD FLOOR": "Third floor", "4 - FOURTH FLOOR": "Fourth floor", "5 - FIFTH FLOOR": "Fifth floor", "6 - SIXTH FLOOR": "Sixth floor"}
+         "3 - THIRD FLOOR": "Third floor", "4 - FOURTH FLOOR": "Fourth floor", "5 - FIFTH FLOOR": "Fifth floor", "6 - SIXTH FLOOR": "Sixth floor",
+         # townhouse naming (back-to-back): lower / main / upper / terrace / roof
+         "1 - LOWER FLOOR": "Lower floor", "2 - MAIN FLOOR": "Main floor", "3 - UPPER FLOOR": "Upper floor",
+         "4 - TERRACE FLOOR": "Terrace floor", "5 - ROOF": "Roof"}
 mats = {r: PBRMaterial(name=r, baseColorFactor=c, metallicFactor=0.0, roughnessFactor=0.8,
                        alphaMode="BLEND" if c[3] < 1 else "OPAQUE", doubleSided=True)
         for r, c in COLORS.items()}
@@ -197,4 +219,5 @@ scene.export(dst)
 print(f"kept {len(parts)} parts, re-centred {moved} openings")
 for k, v in sorted(summary.items()): print(f"  {k[0]:13s} {k[1]:10s} {v}")
 print("skipped:", dict(skipped))
+if reassigned: print("moved from unrecognised storeys:", {f"{a} -> {b}": n for (a, b), n in reassigned.items()})
 print("house size (m) W x H x D:", scene.extents.round(2).tolist())

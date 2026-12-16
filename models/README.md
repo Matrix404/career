@@ -10,9 +10,11 @@ and only redraws when the view or a toggle changes.
 | Folder | Model | Parts |
 |---|---|---|
 | `bungalow-a/` | Bungalow | 907 |
+| `bungaloft-a/` | Bungaloft | 2,202 |
 | `single-a/` | Single-Detached House | 2,789 |
 | `semi-a/` | Semi-Detached House | 2,689 |
 | `rear-lane-a/` | Rear-Lane Townhouse | 13,428 |
+| `back-to-back-a/` | Back-to-Back Townhouse | 17,960 |
 
 ## Adding a model
 ```
@@ -26,5 +28,9 @@ applies to every model. Then add the model to the `MODELS` list near the bottom 
 
 The script skips storeys whose names start with `X` or `[X]`, DummyBeams and TSL helper geometry.
 Loose 89x89 vertical members are drawn as 3-1/2" round steel columns and loose ungraded horizontal
-members as steel I-beams (typical proportions, not the exact steel section).
-Storey names it recognises: `0 - BASEMENT FLOOR` up to `6 - SIXTH FLOOR`.
+members as steel I-beams (typical proportions, not the exact steel section). When hsbCAD names the
+section (e.g. `W8x18`), the part info shows that name; otherwise an approximate depth x width.
+Storey names it recognises: `0 - BASEMENT FLOOR` up to `6 - SIXTH FLOOR`, and the townhouse set
+`1 - LOWER FLOOR`, `2 - MAIN FLOOR`, `3 - UPPER FLOOR`, `4 - TERRACE FLOOR`, `5 - ROOF`.
+The viewer lists storeys bottom to top by height, whatever they are called.
+Loose parts in any other storey (e.g. hsbCAD `FreeObjects`) are moved to the storey they stand on.

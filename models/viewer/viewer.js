@@ -116,7 +116,10 @@ function buildTree() {
   for (const p of parts) if (!isSteel(p.info.role)) (((t[p.storey] ??= {})[p.group] ??= {})[p.panel] ??= []).push(p);
   const root = document.getElementById("tree");
   const n = (o) => Array.isArray(o) ? o.length : Object.values(o).reduce((a, v) => a + n(v), 0);
-  for (const s of Object.keys(t).sort()) {
+  // storeys bottom to top (by their lowest part), so any naming scheme lists in building order
+  const base = {};
+  for (const p of parts) base[p.storey] = Math.min(base[p.storey] ?? Infinity, p.box.min.y);
+  for (const s of Object.keys(t).sort((a, b) => base[a] - base[b] || a.localeCompare(b))) {
     const sUl = addNode(root, s, s, n(t[s]), 0, true);
     for (const g of Object.keys(t[s]).sort()) {
       const panels = Object.keys(t[s][g]).filter(Boolean).sort(natural);
