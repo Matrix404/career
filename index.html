@@ -175,6 +175,15 @@
     <div class="chart" id="chart-year"></div>
   </section>
 
+  <section id="model">
+    <p class="eyebrow">What I built</p>
+    <h2 class="title" id="model-title">Bungalow</h2>
+    <p class="line">Framing models from hsbCAD, one for each housing type. Drag to orbit, scroll to zoom, click a part for details.</p>
+    <div class="tabs" role="tablist" aria-label="Model type" id="model-tabs"></div>
+    <div class="viewer" id="viewer"></div>
+    <a class="viewer-link" id="viewer-link" href="models/bungalow-a/" target="_blank" rel="noopener">Open full screen &#8599;</a>
+  </section>
+
   <section id="process">
     <p class="eyebrow">How I work</p>
     <p class="big">5</p>
@@ -212,15 +221,6 @@
         <p class="ms-in">Milestone: <b>Project closed</b></p>
       </div>
     </div>
-  </section>
-
-  <section id="model">
-    <p class="eyebrow">Models I built</p>
-    <h2 class="title" id="model-title">Single-Detached House</h2>
-    <p class="line">Framing models from hsbCAD, one for each housing type. Drag to orbit, scroll to zoom, click a part for details.</p>
-    <div class="tabs" role="tablist" aria-label="Model type" id="model-tabs"></div>
-    <div class="viewer" id="viewer"></div>
-    <a class="viewer-link" id="viewer-link" href="models/single-a/" target="_blank" rel="noopener">Open full screen &#8599;</a>
   </section>
 
   <section id="types">
@@ -448,7 +448,7 @@
 </script>
 
 <script>
-/* Models I built: one tab per housing type. To add a model, put its viewer in a folder
+/* What I built: one tab per housing type. To add a model, put its viewer in a folder
    (e.g. house-b/) and set `src` and `note` on its entry below. */
 (() => {
   const MODELS = [
@@ -456,10 +456,11 @@
     { name: 'Bungaloft',                    src: 'models/bungaloft-a/', note: '2,202 framing parts · about 1.5 MB' },
     { name: 'Single-Detached House',        src: 'models/single-a/',    note: '2,789 framing parts · about 2 MB' },
     { name: 'Semi-Detached House',          src: 'models/semi-a/',      note: '2,689 framing parts · about 2 MB' },
-    { name: 'Stacked Townhouse' },
-    { name: 'Rear-Lane Townhouse',          src: 'models/rear-lane-a/', note: '13,428 framing parts · about 9 MB' },
+    { name: 'Street Townhouse',             src: 'models/street-a/', note: '8,946 framing parts · about 6 MB' },
+    { name: 'Stacked Townhouse',            src: 'models/stacked-a/', note: '15,796 framing parts · about 10 MB' },
     { name: 'Back-to-Back Townhouse',       src: 'models/back-to-back-a/', note: '17,960 framing parts · about 12 MB' },
-    { name: 'Six-Storey Mid-Rise Building' },
+    { name: 'Rear-Lane Townhouse',          src: 'models/rear-lane-a/', note: '13,428 framing parts · about 9 MB' },
+    { name: 'Six-Storey Mid-Rise Building', src: 'models/midrise-a/', note: '22,327 framing parts · about 15 MB' },
   ];
   const tabs = document.getElementById('model-tabs'), viewer = document.getElementById('viewer');
   const title = document.getElementById('model-title'), link = document.getElementById('viewer-link');
