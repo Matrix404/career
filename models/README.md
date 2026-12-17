@@ -3,8 +3,7 @@
 One folder per model, each a three.js viewer built from an hsbCAD IFC export.
 The viewer's Model panel mirrors the hsbCAD model explorer: storey > Decking / Walls > panel,
 each with a show/hide dot. A Layers section switches Openings, Sheathing, Steel Components and Concrete on or off for the whole model. Hover a row to highlight it; click a panel name to zoom to it.
-Window and door framing (king studs, jack studs, headers, sills, transoms and cripples) is drawn in one teal-green colour,
-with a colour key under Layers. This is done in `viewer.js` from each part's hsbCAD beam type, so no model needs rebuilding.
+Window and door framing (king studs, jack studs, headers, sills, transoms and cripples) is drawn in one light violet (#BFAAFF). This is done in `viewer.js` from each part's hsbCAD beam type, so no model needs rebuilding.
 All viewers share `lib/` (three.js r170, MIT licence).
 For speed the viewer draws parts in batches, one per material (about 15 draw calls even for a 13,000-part model),
 and only redraws when the view or a toggle changes.
