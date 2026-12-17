@@ -24,7 +24,7 @@ const isSteel = (role) => ["Steel Components", "Concrete"].includes(layerOf[role
 // so an opening reads as a single assembly. Keys are hsbCAD beam types; values are the names shown on click.
 const COMPONENT = { KingStud: "King stud", SFSupportingBeam: "Jack stud", Header: "Header", Sill: "Sill",
   SFTransom: "Transom", SFJackOverOpening: "Cripple above opening", SFJackUnderOpening: "Cripple below opening" };
-const COMPONENT_COLOR = new THREE.Color(0x169c86);   // teal green: apart from studs, plates, sheathing and glass
+const COMPONENT_COLOR = new THREE.Color(0xbfaaff);   // light violet: apart from studs, plates, sheathing and glass
 const hidden = new Set();   // tree keys switched off: "storey", "storey/group", "storey/group/panel"
 
 // --- scene ---
@@ -115,12 +115,6 @@ function buildLayers() {
     const flip = () => { L.on = !L.on; bulb.classList.toggle("off", !L.on); row.classList.toggle("dim", !L.on); applyVisibility(); };
     bulb.onclick = flip; row.querySelector(".lbl").onclick = flip;
     box.appendChild(row);
-  }
-  // colour key for window/door components
-  if (parts.some(p => p.info.title === "Window/door component")) {
-    const key = document.createElement("div"); key.className = "key";
-    key.innerHTML = `<i style="background:#${COMPONENT_COLOR.getHexString()}"></i>Window and door framing`;
-    box.appendChild(key);
   }
 }
 function buildTree() {
