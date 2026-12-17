@@ -8,7 +8,9 @@ Usage: python3 build_house.py input.ifc output.glb
 - keeps every panel in its real position; recentres the house, floor at y=0
 - re-centres each window/door opening inside its host wall's framing
 - names every node  "<storey>|<layer>|<panel>|<beam type>|<grade>|<length mm>|<ifc id>|<group>"
-  (group = Walls / Decking / Steel Elements, as in the hsbCAD model tree)
+  (group = Walls / Decking / Steel Elements / Concrete, as in the hsbCAD model tree)
+- loose square vertical members (not 89x89) = square HSS steel columns, drawn as hollow tubes
+- loose members with no panel, grade or material = concrete (slabs, walls, cores) -> 'Concrete' layer
   so a viewer can show a storey > group > panel tree, toggle layers and show part info on click
 """
 import sys, collections, re
@@ -39,6 +41,7 @@ COLORS = {
     "Opening":   (0.30, 0.65, 1.00, 0.35),
     "Column":    (0.55, 0.58, 0.62, 1.0),   # steel columns
     "SteelBeam": (0.50, 0.54, 0.60, 1.0),   # steel beams
+    "Concrete":  (0.74, 0.74, 0.72, 1.0),   # foundation slabs, walls, cores
     "Other":     (0.70, 0.70, 0.70, 1.0),
 }
 STEEL_COLUMN_DIA = 0.0889   # 3-1/2" round steel column
@@ -50,12 +53,45 @@ def is_steel_column(e, d, v):
     size = v.max(0) - v.min(0)
     return size[2] > 1.0 and abs(size[0] - 0.0889) < 0.003 and abs(size[1] - 0.0889) < 0.003
 
+def is_hss_column(e, d, v):
+    """Loose, ungraded, vertical square members other than 89x89 = square HSS steel columns (e.g. "HSS4x4x1_4")."""
+    if not e.is_a("IfcMember") or d.get("Beam type") != "Beam" or d.get("Grade"): return False
+    if uel.get_aggregate(e) is not None: return False
+    size = v.max(0) - v.min(0)
+    if (d.get("Name") or "").upper().startswith("HSS"): return size[2] > max(size[0], size[1])
+    return size[2] > 1.0 and abs(size[0] - size[1]) < 0.003 and size[0] < 0.4
+
+def hss_tube(v, name):
+    """Hollow square tube filling the member's bounding box; wall thickness from the section name (x1_4 = 1/4")."""
+    lo, hi = v.min(0), v.max(0); size = hi - lo; c = (lo + hi) / 2
+    m = re.search(r"x(\d+)_(\d+)\s*$", name or "")
+    t = (int(m.group(1)) / int(m.group(2)) * 0.0254) if m else 0.0064
+    t = min(t, 0.25 * min(size[0], size[1]))
+    def box(ex, ey, dx, dy):
+        b = trimesh.creation.box(extents=[ex, ey, size[2]]); b.apply_translation(c + [dx, dy, 0]); return b
+    w, dpt = size[0], size[1]
+    m = trimesh.util.concatenate([box(w, t, 0, (dpt - t) / 2), box(w, t, 0, -(dpt - t) / 2),
+                                  box(t, dpt - 2 * t, (w - t) / 2, 0), box(t, dpt - 2 * t, -(w - t) / 2, 0)])
+    return np.asarray(m.vertices), np.asarray(m.faces)
+
 def is_steel_beam(e, d, v):
     """Loose, ungraded, horizontal 'Beam' members not in any panel = steel beams (hsbCAD draws them as boxes)."""
     if not e.is_a("IfcMember") or d.get("Beam type") != "Beam" or d.get("Grade"): return False
     if uel.get_aggregate(e) is not None: return False
     size = v.max(0) - v.min(0)
     return size[2] < 0.6 and max(size[0], size[1]) > 1.0
+
+def is_concrete(e, d):
+    """hsbCAD draws concrete (slabs, foundation walls, cores) as loose members with no panel, grade or material.
+    Checked after the steel tests, so loose steel columns/beams never land here."""
+    if not e.is_a("IfcMember") or uel.get_aggregate(e) is not None: return False
+    return not d.get("Grade") and not d.get("hsbcad Material") and d.get("Zone", "0") in ("", "0")
+
+def concrete_kind(v):
+    size = v.max(0) - v.min(0)
+    if size[2] < 0.7 and min(size[0], size[1]) > size[2] * 2: return "Concrete slab"
+    if size[2] >= 2.5 and min(size[0], size[1]) > 1.0: return "Concrete core"
+    return "Concrete wall"
 
 def i_beam(v):
     """Wide-flange I-section filling the member's bounding box. Depth and flange width come from the box;
@@ -78,12 +114,14 @@ def classify(e, d):
     if "Stellbrett" in bt:                              return "Blocking"
     # hsbCAD puts every sheet layer (OSB, plywood, gypsum, subfloor) in zone 1..n; framing is zone 0
     if d.get("Zone") not in (None, "", "0") or "Sheet" in bt: return "Sheathing"
+    if bt == "OpeningWrap" or grade == "DensGlass":     return "Sheathing"   # gypsum wrap around openings
     if "Plate" in bt:                                   return "Plate"
     if "Header" in bt or "Supporting" in bt or "Transom" in bt: return "Header"
     if "Sill" in bt:                                    return "Sill"
+    if "Stud" in bt or "Jack" in bt:                    return "Stud"     # before grade: mid-rise studs are LSL
+    if grade == "FILLER" or bt == "Brace" or "Filler" in bt: return "Filler"
     if grade.endswith(("LVL", "LSL", "PSL")):           return "Beam"
-    if grade == "FILLER" or bt == "Brace":              return "Filler"
-    if grade.startswith("STUD") or "Stud" in bt or "Jack" in bt: return "Stud"
+    if grade.startswith("STUD"):                        return "Stud"
     if bt == "Beam":                                    return "Stud"   # hsbCAD generic beam in walls = framing lumber
     return "Other"
 
@@ -105,6 +143,7 @@ def panel_of(e):
 def group_of(e, role):
     """hsbCAD model-tree group: wall panels, floor (decking) panels, or loose steel."""
     if role in ("Column", "SteelBeam"): return "Steel Elements"
+    if role == "Concrete": return "Concrete"
     a = uel.get_aggregate(e)
     if a is None and e.is_a("IfcOpeningElement") and e.VoidsElements:
         a = e.VoidsElements[0].RelatingBuildingElement
@@ -143,18 +182,28 @@ for e, st, d in keep:
         cyl.apply_translation((lo_ + hi_) / 2)
         v, t, role = np.asarray(cyl.vertices), np.asarray(cyl.faces), "Column"
         d = dict(d, **{"Beam type": "Steel column", "Grade": 'Round steel 3-1/2"'})
+    elif is_hss_column(e, d, v):
+        sec = (d.get("Name") or "").strip()
+        v, t = hss_tube(v, sec); role = "Column"
+        size = np.ptp(v, 0)
+        label = f"Steel {sec.replace('_', '/')}" if sec.upper().startswith("HSS") else f"Steel HSS ~{size[0]*1000:.0f} x {size[1]*1000:.0f} mm"
+        d = dict(d, **{"Beam type": "Steel column", "Grade": label})
     elif is_steel_beam(e, d, v):
         v, t, depth, bf = i_beam(v); role = "SteelBeam"
         sec = (d.get("Name") or "").strip()   # hsbCAD often names the section, e.g. "W8x18"
         grade = f"Steel {sec}" if re.fullmatch(r"W\d+\s*[xX]\s*\d+(\.\d+)?", sec) else f"Steel W-shape ~{depth*1000:.0f} x {bf*1000:.0f} mm"
         d = dict(d, **{"Beam type": "Steel beam", "Grade": grade})
+    elif is_concrete(e, d):
+        role = "Concrete"; d = dict(d, **{"Beam type": concrete_kind(v), "Grade": ""})
     parts.append(dict(e=e, storey=st, d=d, role=role, v=v, t=t, panel=panel_of(e)))
 
 # --- loose parts in an unrecognised storey (e.g. hsbCAD "FreeObjects"): move them to the real storey
 #     they stand on = the highest storey whose walls start at or below the part's base (+300 mm)
 KNOWN = {"0 - BASEMENT FLOOR", "1 - GROUND FLOOR", "2 - SECOND FLOOR", "3 - THIRD FLOOR", "4 - FOURTH FLOOR",
          "5 - FIFTH FLOOR", "6 - SIXTH FLOOR", "1 - LOWER FLOOR", "2 - MAIN FLOOR", "3 - UPPER FLOOR",
-         "4 - TERRACE FLOOR", "5 - ROOF"}
+         "4 - TERRACE FLOOR", "5 - ROOF",
+         "0 - LEVEL 0", "1 - LEVEL 1", "2 - LEVEL 2", "3 - LEVEL 3", "4 - LEVEL 4", "5 - LEVEL 5", "6 - LEVEL 6",
+         "7 - MECH ROOF", "8 - HIGH ROOF"}
 wall_base = {}
 for p in parts:
     if p["storey"] in KNOWN and p["role"] in ("Stud", "Plate"):
@@ -196,7 +245,9 @@ LEVEL = {"0 - BASEMENT FLOOR": "Basement", "1 - GROUND FLOOR": "Ground floor", "
          "3 - THIRD FLOOR": "Third floor", "4 - FOURTH FLOOR": "Fourth floor", "5 - FIFTH FLOOR": "Fifth floor", "6 - SIXTH FLOOR": "Sixth floor",
          # townhouse naming (back-to-back): lower / main / upper / terrace / roof
          "1 - LOWER FLOOR": "Lower floor", "2 - MAIN FLOOR": "Main floor", "3 - UPPER FLOOR": "Upper floor",
-         "4 - TERRACE FLOOR": "Terrace floor", "5 - ROOF": "Roof"}
+         "4 - TERRACE FLOOR": "Terrace floor", "5 - ROOF": "Roof",
+         # mid-rise naming: numbered levels plus mechanical / high roof
+         **{f"{i} - LEVEL {i}": f"Level {i}" for i in range(7)}, "7 - MECH ROOF": "Mech roof", "8 - HIGH ROOF": "High roof"}
 mats = {r: PBRMaterial(name=r, baseColorFactor=c, metallicFactor=0.0, roughnessFactor=0.8,
                        alphaMode="BLEND" if c[3] < 1 else "OPAQUE", doubleSided=True)
         for r, c in COLORS.items()}
@@ -207,7 +258,7 @@ for p in parts:
     m.visual = trimesh.visual.TextureVisuals(material=mats[p["role"]])
     d = p["d"]
     lvl = LEVEL.get(p["storey"], p["storey"])
-    length = d.get("Length") or (f"{max(np.ptp(p['v'], 0))*1000:.0f}" if p['role'] in ('SteelBeam','Column') else None) or uel.get_psets(p["e"]).get("Geometry", {}).get("Length", "")
+    length = d.get("Length") or (f"{max(np.ptp(p['v'], 0))*1000:.0f}" if p['role'] in ('SteelBeam','Column','Concrete') else None) or uel.get_psets(p["e"]).get("Geometry", {}).get("Length", "")
     try: length = f"{float(length):.0f}"
     except (TypeError, ValueError): length = ""
     bt = d.get("Beam type") or ("Opening" if p["role"] == "Opening" else p["e"].is_a())
