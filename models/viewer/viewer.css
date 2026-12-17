@@ -34,3 +34,5 @@
   #loading { top: 50%; left: 50%; transform: translate(-50%, -50%); }
   #hint { bottom: 12px; right: 12px; font-size: 12px; color: #556; }
   @media (max-width: 600px) { #controls { width: 190px; font-size: 13px; } #hint { display: none; } }
+  .key { display: flex; align-items: center; gap: 8px; margin: 6px 0 0 20px; font-size: 12px; color: #667; }
+  .key i { width: 12px; height: 12px; border-radius: 3px; flex: none; }

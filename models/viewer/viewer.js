@@ -10,15 +10,21 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const MODEL = "house.glb";
-// Layers: model-wide on/off switches. Steel is only here (not in the tree).
+// Layers: model-wide on/off switches. Steel and concrete are only here (not in the tree).
 const LAYERS = {
   "Openings":         { roles: ["Opening"],              on: true },
   "Sheathing":        { roles: ["Sheathing"],            on: true },
   "Steel Components": { roles: ["Column", "SteelBeam"],  on: true },
+  "Concrete":         { roles: ["Concrete"],             on: true },
 };
 const layerOf = {};
 for (const [k, v] of Object.entries(LAYERS)) v.roles.forEach(r => layerOf[r] = k);
-const isSteel = (role) => layerOf[role] === "Steel Components";
+const isSteel = (role) => ["Steel Components", "Concrete"].includes(layerOf[role]);   // layer-only parts
+// Window/door components: every framing part hsbCAD builds around an opening gets one colour,
+// so an opening reads as a single assembly. Keys are hsbCAD beam types; values are the names shown on click.
+const COMPONENT = { KingStud: "King stud", SFSupportingBeam: "Jack stud", Header: "Header", Sill: "Sill",
+  SFTransom: "Transom", SFJackOverOpening: "Cripple above opening", SFJackUnderOpening: "Cripple below opening" };
+const COMPONENT_COLOR = new THREE.Color(0x169c86);   // teal green: apart from studs, plates, sheathing and glass
 const hidden = new Set();   // tree keys switched off: "storey", "storey/group", "storey/group/panel"
 
 // --- scene ---
@@ -110,6 +116,12 @@ function buildLayers() {
     bulb.onclick = flip; row.querySelector(".lbl").onclick = flip;
     box.appendChild(row);
   }
+  // colour key for window/door components
+  if (parts.some(p => p.info.title === "Window/door component")) {
+    const key = document.createElement("div"); key.className = "key";
+    key.innerHTML = `<i style="background:#${COMPONENT_COLOR.getHexString()}"></i>Window and door framing`;
+    box.appendChild(key);
+  }
 }
 function buildTree() {
   const t = {};
@@ -165,7 +177,7 @@ new GLTFLoader().load(MODEL, gltf => {
     if (!role) return;
     storeys.add(storey);
     const group = grp || panelGroup(panel, role);
-    // steel hides with its storey but is otherwise switched from Layers, not the tree
+    // steel and concrete hide with their storey but are otherwise switched from Layers, not the tree
     const keys = isSteel(role) ? [storey] : [storey, `${storey}/${group}`]; if (panel && !isSteel(role)) keys.push(`${storey}/${group}/${panel}`);
     // bake the node's placement into the geometry and keep only what the batch needs
     o.updateWorldMatrix(true, false);
@@ -175,8 +187,10 @@ new GLTFLoader().load(MODEL, gltf => {
     geo.setIndex(o.geometry.index ? o.geometry.index.clone() : [...Array(geo.attributes.position.count).keys()]);
     geo.applyMatrix4(o.matrixWorld);
     geo.computeBoundingBox();
-    const part = { color: o.material.color.clone(), box: geo.boundingBox.clone(), storey, group, panel, keys,
-                   layer: layerOf[role], visible: true, info: { role, panel, group, type, grade, length, id } };
+    const comp = group === "Walls" && COMPONENT[type];
+    const part = { color: comp ? COMPONENT_COLOR.clone() : o.material.color.clone(), box: geo.boundingBox.clone(), storey, group, panel, keys,
+                   layer: layerOf[role], visible: true,
+                   info: { role, title: comp ? "Window/door component" : role, panel, group, type: comp || type, grade, length, id } };
     parts.push(part);
     if (!byMat.has(o.material)) byMat.set(o.material, []);
     byMat.get(o.material).push({ geo, part });
@@ -230,7 +244,7 @@ renderer.domElement.addEventListener("pointerup", e => {
   const p = selected.info;
   const rows = [["Panel", p.panel ? `${p.panel} (${p.group})` : p.group], ["Type", p.type], ["Grade", p.grade], ["Length", p.length ? p.length + " mm" : ""], ["IFC id", "#" + p.id]]
     .filter(r => r[1]).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
-  box.innerHTML = `<b>${p.role}</b><table>${rows}</table>`;
+  box.innerHTML = `<b>${p.title || p.role}</b><table>${rows}</table>`;
   box.style.display = "block";
 });
 
