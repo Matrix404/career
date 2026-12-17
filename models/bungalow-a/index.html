@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bungalow - framing model</title>
+<link rel="stylesheet" href="../viewer/viewer.css">
+<script type="importmap">
+  { "imports": { "three": "../lib/three.module.min.js", "three/addons/": "../lib/addons/" } }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="controls" class="panel">
+  <div class="head"><h1>Bungalow</h1><button id="fold" title="Hide or show the panel">Hide</button></div>
+  <div id="body">
+    <h2>Model</h2>
+    <ul class="tree" id="tree"></ul>
+    <h2>Layers</h2>
+    <div id="layers"></div>
+    <button id="reset">Reset view</button>
+  </div>
+</div>
+<div id="info" class="panel"></div>
+<div id="loading" class="panel">Loading model…</div>
+<div id="hint" class="panel">Drag to rotate · right-drag to pan · scroll to zoom · click a part for details</div>
+<script type="module" src="../viewer/viewer.js"></script>
+</body>
+</html>
