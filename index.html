@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Work, 2017–2026</title>
+<meta name="description" content="Projects delivered, 2017–2026.">
+<style>
+  :root {
+    --bg: #FDFBEF; --fg: #1d1d1f; --muted: #6e6e73; --line: #EAE6D4;
+    --bar: #d2d2d7; --accent: #FFA500; --accent-text: #B86E00; --c-single: #FFA500; --c-semi: #5AC8FA; --c-town: #5E5CE6; --c-mid: #8E8E93; --panel: #FFFEF9; --water: #dcebf7; --water-text: #7ea7c9; --us: #F3F0E2;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #000; --fg: #f5f5f7; --muted: #a1a1a6; --line: #2c2c2e; --bar: #3a3a3c; --accent: #FFA500; --accent-text: #FFB833; --c-single: #FFA500; --c-semi: #64D2FF; --c-town: #7D7AFF; --c-mid: #98989D; --panel: #1c1c1e; --water: #0f2233; --water-text: #4f7ea6; --us: #141416; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  main { container-type: inline-size; max-width: 1328px; margin: 0 auto; padding: 0 24px; }
+  section { min-height: 88vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 72px 0; gap: 18px; border-bottom: 1px solid var(--line); }
+  section:last-child { border-bottom: 0; }
+  .eyebrow { font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin: 0; font-weight: 600; }
+  .big { font-family: var(--sans); font-weight: 700; font-size: clamp(44px, 10cqi, 112px); line-height: 1.02; letter-spacing: -0.035em; margin: 0; font-variant-numeric: tabular-nums; }
+  .title { font-weight: 700; font-size: clamp(44px, 10cqi, 112px); line-height: 1.02; letter-spacing: -0.035em; margin: 0; }
+  .line { font-size: clamp(18px, 2.6cqi, 26px); color: var(--muted); max-width: 30em; margin: 0; line-height: 1.45; }
+  .line b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .line b.accent, .accent { color: var(--accent-text); }
+  .chart { position: relative; width: 100%; max-width: 780px; margin-top: 28px; text-align: left; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { font-size: 13px; fill: var(--muted); font-family: var(--sans); }
+  .chart .val { fill: var(--fg); font-variant-numeric: tabular-nums; }
+  .chart .strong { fill: var(--fg); font-weight: 600; }
+  .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.12); border-radius: 10px; padding: 8px 12px; font-size: 13px; white-space: nowrap; z-index: 5; font-variant-numeric: tabular-nums; }
+  .tip div:first-child { font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 40px; width: 100%; max-width: 880px; margin-top: 28px; }
+  .stat-n { font-weight: 700; font-size: clamp(48px, 8cqi, 92px); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .stat-l { font-size: 17px; color: var(--muted); margin-top: 10px; }
+  .tablewrap { width: 100%; max-width: 780px; overflow-x: auto; margin-top: 28px; }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+  th { font-size: 13px; font-weight: 600; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 12px; border-bottom: 1px solid var(--line); white-space: nowrap; font-size: 16px; }
+  .num { text-align: right; }
+  .names { list-style: none; padding: 0; margin: 28px 0 0; max-width: 820px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 14px; }
+  .names li { font-size: clamp(16px, 2.2cqi, 20px); padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); }
+  .map { position: relative; width: 100%; max-width: 900px; margin-top: 28px; }
+  .map svg { display: block; width: 100%; height: auto; }
+  .map .land { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
+  .map .us { fill: var(--us); stroke: var(--line); stroke-width: 1; }
+  .map .lake { fill: var(--water); stroke: none; }
+  .map .lake-name { font-size: 12px; font-style: italic; letter-spacing: 0.08em; fill: var(--water-text); }
+  .map .pin { fill: var(--accent); fill-opacity: .85; stroke: var(--bg); stroke-width: 2; }
+  .map .pin.small { fill-opacity: .7; }
+  .map .label { font-size: 13px; fill: var(--fg); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+  .map .label.big { font-size: 15px; font-weight: 600; }
+  .map .label.small { fill: var(--muted); font-size: 12px; }
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .dot { display: inline-block; border-radius: 50%; background: var(--accent); opacity: .85; }
+  .dot.big { width: 22px; height: 22px; } .dot.mid { width: 14px; height: 14px; } .dot.small { width: 8px; height: 8px; opacity: .7; }
+  #proj-line { max-width: 34em; text-wrap: balance; }
+  .flow .ms { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--fg); }
+  .flow .ms.up { top: 16px; } .flow .ms.down { bottom: 16px; }
+  .stage .sub { margin: -6px 0 12px; font-size: 13px; color: var(--muted); }
+  .stage .who { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .stage .who span { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); }
+  .stage .ms-in { display: none; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+  .stage .ms-in b { color: var(--fg); }
+  .stage .ms-in::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: 1px; }
+  .note { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 6px; border-radius: 50%; border: 1px solid var(--line); font-size: 10px; font-weight: 700; font-style: italic; color: var(--muted); cursor: help; position: relative; vertical-align: 1px; }
+  .note:hover::after, .note:focus::after { content: attr(data-tip); position: absolute; z-index: 5; bottom: 150%; left: 50%; transform: translateX(-50%); width: 230px; white-space: normal; font-style: normal; font-weight: 400; font-size: 12px; line-height: 1.45; padding: 8px 10px; border-radius: 8px; background: var(--fg); color: var(--bg); }
+  .flow { --stem: 44px; position: relative; display: grid; grid-template-columns: repeat(20, 1fr); grid-template-rows: auto 2px auto; width: 100%; margin-top: 40px; text-align: left; }
+  .flow .rail { grid-column: 1 / -1; grid-row: 2; position: relative; background: var(--line); }
+  .flow .rail i { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px var(--bg); }
+  .stage { grid-column: var(--c); position: relative; margin: 0 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 24px 22px; }
+  .stage.up { grid-row: 1; margin-bottom: var(--stem); }
+  .stage.down { grid-row: 3; margin-top: var(--stem); }
+  .stage::after { content: ''; position: absolute; left: calc(var(--k) * (100% + 18px) - 10px); width: 2px; height: var(--stem); background: var(--line); }
+  .stage.up::after { top: 100%; } .stage.down::after { bottom: 100%; }
+  .stage .ph { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); }
+  .stage h3 { margin: 4px 0 10px; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .stage ul { margin: 0; padding: 0; list-style: none; }
+  .stage li { font-size: 14px; line-height: 1.45; color: var(--muted); padding: 8px 0; border-top: 1px solid var(--line); }
+  @media (max-width: 900px) {
+    .flow { display: block; width: 100%; padding-left: 34px; }
+    .flow .rail { position: absolute; left: 8px; top: 8px; bottom: 8px; width: 2px; }
+    .flow .rail i, .flow .ms { display: none; }
+    .stage .ms-in { display: block; }
+    .stage li { white-space: normal; }
+    .stage, .stage.up, .stage.down { margin: 0 0 16px; }
+    .stage::after, .stage.up::after, .stage.down::after { top: 26px; bottom: auto; left: -26px; width: 26px; height: 2px; }
+    .stage::before { content: ''; position: absolute; left: -35px; top: 19px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--bg); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .anim .flow .rail { transform: scaleX(0); transform-origin: left; transition: transform 1.2s cubic-bezier(.2,.7,.2,1) .3s; }
+    .anim section.in .flow .rail { transform: none; }
+    .anim .stage { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: calc(.5s + var(--i) * .3s); }
+    .anim section.in .stage { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 900px) {
+    .anim .flow .rail { transform: scaleY(0); transform-origin: top; }
+  }
+  .split { width: 100%; margin-top: 36px; }
+  .split .bar { display: flex; gap: 3px; height: 14px; }
+  .split .bar i { display: block; height: 100%; background: var(--accent); opacity: .35; min-width: 4px; }
+  .split .bar i:first-child { border-radius: 7px 0 0 7px; } .split .bar i:last-child { border-radius: 0 7px 7px 0; }
+  .split .bar i.top { opacity: 1; }
+  .split .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+  .split .keys span { display: inline-flex; align-items: center; gap: 8px; }
+  .split .keys b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .split .keys .sw { background: var(--accent); opacity: .35; } .split .keys .sw.top { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .anim .split .bar { transform: scaleX(0); transform-origin: left; transition: transform 1.2s cubic-bezier(.2,.7,.2,1) .35s; }
+    .anim section.in .split .bar { transform: none; }
+  }
+  .pair { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px clamp(40px, 8cqi, 120px); }
+  .pair .big { font-size: clamp(56px, 13cqi, 150px); }
+  .pair-l { margin: 8px 0 0; font-size: 17px; color: var(--muted); }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; width: 100%; margin-top: 28px; text-align: left; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 24px 22px; display: flex; flex-direction: column; gap: 6px; }
+  .card .n { font-weight: 700; font-size: clamp(44px, 6cqi, 64px); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .card .t { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
+  .card .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); padding: 8px 0; border-top: 1px solid var(--line); white-space: nowrap; }
+  .card .row b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .card .share { margin-top: auto; padding-top: 12px; font-size: 13px; color: var(--muted); }
+  .card .meter { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 6px; }
+  .card .meter i { display: block; height: 100%; border-radius: 3px; background: var(--bar); }
+  .card .meter i.top { background: var(--accent); }
+  .card .kinds { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .also { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 6px; width: 100%; max-width: 980px; margin-top: 24px; }
+  .tab { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); font: clamp(14px, 1.8cqi, 16px) var(--sans); white-space: nowrap; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+  @media (hover: hover) { .tab:hover { border-color: var(--accent); } }
+  .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #1d1d1f; font-weight: 600; }
+  .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .viewer { position: relative; width: 100%; max-width: 980px; aspect-ratio: 16 / 10; margin-top: 12px; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 18px; overflow: hidden; background: var(--panel); }
+  .viewer .pane { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+  .viewer .pane.on { visibility: visible; pointer-events: auto; }
+  .viewer iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .viewer .launch { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border: 0; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
+  .viewer .launch .btn, .viewer-link { display: inline-block; padding: 12px 24px; border-radius: 999px; background: var(--accent); color: #1d1d1f; font-weight: 600; font-size: 16px; text-decoration: none; }
+  .viewer .launch small, .viewer .soon small { color: var(--muted); font-size: 14px; }
+  .viewer .soon { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .viewer .soon b { font-size: 20px; }
+  .viewer-link { background: transparent; color: var(--accent-text); border: 1px solid var(--line); font-size: 14px; padding: 8px 18px; }
+  .viewer-link[hidden] { display: none; }
+  @media (max-width: 600px) { .viewer { aspect-ratio: 3 / 4; } }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 32px 0 48px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .anim section > * { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
+    .anim section.in > * { opacity: 1; transform: none; }
+    .anim section.in > *:nth-child(2) { transition-delay: .08s; }
+    .anim section.in > *:nth-child(3) { transition-delay: .16s; }
+    .anim section.in > *:nth-child(4) { transition-delay: .24s; }
+    .anim section.in > *:nth-child(5) { transition-delay: .32s; }
+  }
+  @media print { section { min-height: auto; break-before: page; } .anim section > * { opacity: 1 !important; transform: none !important; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <section id="hero">
+    <p class="eyebrow"><span data-k="first_year">2017</span> – <span data-k="last_year">2026</span></p>
+    <h1 class="title">My work.</h1>
+    <p class="line">Every project I've delivered, in numbers.</p>
+  </section>
+
+  <section id="projects">
+    <p class="eyebrow">Projects designed and coordinated</p>
+    <p class="big" data-k="combined" data-f="int">—</p>
+    <p class="line" id="proj-line"><b data-k="designed" data-f="int">—</b> model types designed and <b data-k="projects" data-f="int">—</b> projects coordinated.</p>
+    <div class="chart" id="chart-year"></div>
+  </section>
+
+  <section id="model">
+    <p class="eyebrow">What I built</p>
+    <p class="big" id="model-count">9</p>
+    <p class="line">selected projects, from bungalow to six-storey mid-rise.</p>
+    <div class="tabs" role="tablist" aria-label="Model type" id="model-tabs"></div>
+    <div class="viewer" id="viewer"></div>
+    <a class="viewer-link" id="viewer-link" href="models/bungalow-a/" target="_blank" rel="noopener">Open full screen &#8599;</a>
+  </section>
+
+  <section id="process">
+    <p class="eyebrow">How I work</p>
+    <p class="big">5</p>
+    <p class="line">stages, from concept to product.</p>
+    <div class="flow">
+      <div class="rail" aria-hidden="true"><i style="left:10%"></i><span class="ms up" style="left:10%">Scope confirmed</span><i style="left:30%"></i><span class="ms down" style="left:30%">Design approved</span><i style="left:50%"></i><span class="ms up" style="left:50%">Panels assembled</span><i style="left:70%"></i><span class="ms down" style="left:70%">Product installed</span><i style="left:90%"></i><span class="ms up" style="left:90%">Project closed</span></div>
+      <div class="stage up" style="--c:1/7;--k:.3333;--i:0">
+        <p class="ph">Stage 1</p><h3>Pre-design</h3><p class="sub">Initiation and scope</p>
+        <p class="who"><span>Builder</span><span>Architect</span><span>Sales</span></p>
+        <ul><li>Define scope from the contract</li><li>Review IFC packages against scope</li><li>Confirm builder specifications</li><li>Manage RFIs through to resolution</li><li>Flag risks before design begins</li><li>Build a work breakdown by model type</li></ul>
+        <p class="ms-in">Milestone: <b>Scope confirmed</b></p>
+      </div>
+      <div class="stage down" style="--c:4/10;--k:.5;--i:1">
+        <p class="ph">Stage 2</p><h3>Design</h3><p class="sub">Planning and design</p>
+        <p class="who"><span>Engineers</span><span>Trades</span><span>Builder</span></p>
+        <ul><li>Develop 3D models to requirements</li><li>Coordinate all trade interfaces<span class="note" tabindex="0" data-tip="Structural, HVAC, plumbing, stairs, windows and doors, trusses, brick ledges and site plans">i</span></li><li>Take part in design reviews</li><li>Propose value-engineered details</li><li>Track and resolve design clashes</li><li>Run engineer reviews to approval</li></ul>
+        <p class="ms-in">Milestone: <b>Design approved</b></p>
+      </div>
+      <div class="stage up" style="--c:8/14;--k:.5;--i:2">
+        <p class="ph">Stage 3</p><h3>Manufacture</h3><p class="sub">Execution and production release</p>
+        <p class="who"><span>Production</span><span>Design team</span><span>Consultants</span></p>
+        <ul><li>Hand off design packages to production</li><li>Coordinate shop drawing approvals</li><li>Issue drawings and clarifications</li><li>Release cut lists, materials and panels</li><li>Generate CDT and BVN machine files</li><li>Coordinate mock-ups for new components</li></ul>
+        <p class="ms-in">Milestone: <b>Panels assembled</b></p>
+      </div>
+      <div class="stage down" style="--c:12/18;--k:.5;--i:3">
+        <p class="ph">Stage 4</p><h3>Site delivery</h3><p class="sub">Monitoring and control</p>
+        <p class="who"><span>Construction team</span><span>Subcontractors</span><span>Builder</span></p>
+        <ul><li>Coordinate installation layouts</li><li>Track every lot to installation</li><li>Provide technical support to site teams</li><li>Resolve site issues and change requests</li><li>Inspect work for quality and compliance</li><li>Track deficiencies to closure</li></ul>
+        <p class="ms-in">Milestone: <b>Product installed</b></p>
+      </div>
+      <div class="stage up" style="--c:15/21;--k:.6667;--i:4">
+        <p class="ph">Stage 5</p><h3>Review</h3><p class="sub">Closeout and continuous improvement</p>
+        <p class="who"><span>Site teams</span><span>Builder</span><span>Suppliers</span></p>
+        <ul><li>Gather feedback from site and builders</li><li>Evaluate subcontractors and suppliers</li><li>Lead lessons-learned reviews</li><li>Feed improvements into design standards</li><li>Refine details for constructability</li><li>Close out and archive project records</li></ul>
+        <p class="ms-in">Milestone: <b>Project closed</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="types">
+    <p class="eyebrow">What I delivered</p>
+    <p class="big" data-k="sqft" data-f="short">—</p>
+    <p class="line">square feet delivered, from a <b id="range-min">—</b> sq ft studio to a <b id="range-max">—</b> sq ft custom home, and one six-storey building.</p>
+    <div class="split" id="split" role="img"></div>
+    <div class="cards" id="types-grid"></div>
+  </section>
+
+  <section id="builders">
+    <p class="eyebrow">Who I worked with</p>
+    <p class="big" data-k="all_builders">—</p>
+    <p class="line">builders I had the chance to work with.</p>
+    <ul class="names" id="builder-list"></ul>
+  </section>
+
+  <section id="places">
+    <p class="eyebrow">Where my work stands</p>
+    <p class="big" data-k="locations">—</p>
+    <p class="line">cities and towns across southern Ontario.</p>
+    <div class="map" id="map"></div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="dot big"></i>50+ projects</span>
+      <span><i class="dot mid"></i>10–49</span>
+      <span><i class="dot small"></i>Under 10</span>
+    </div>
+    <p class="also" id="also"></p>
+  </section>
+</main>
+<footer>Figures as of <span id="updated">—</span>.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script>
+(function () {
+  const fInt = d3.format(',');
+  const fShort = (v) => d3.format('.3~s')(v).replace('G', 'B');
+  const fDate = (s) => d3.utcFormat('%B %-d, %Y')(new Date(s + 'T00:00:00Z'));
+  const fmt = { int: fInt, short: fShort, date: fDate };
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const text = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+  function tipFor(el) {
+    const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.appendChild(t);
+    return {
+      show(lines, ev) {
+        t.replaceChildren(...lines.map((l) => { const d = document.createElement('div'); d.textContent = l; return d; }));
+        t.hidden = false;
+        const r = el.getBoundingClientRect();
+        t.style.left = Math.max(0, Math.min(ev.clientX - r.left + 12, el.clientWidth - t.offsetWidth)) + 'px';
+        t.style.top = Math.max(0, ev.clientY - r.top - t.offsetHeight - 8) + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  }
+
+  let climbPlayed = false;
+  const motionOK = () => window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  function yearChart(el, rows) {
+    const width = Math.max(280, el.clientWidth), height = width < 480 ? 300 : 340, m = { top: 26, bottom: 30 };
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('height', height)
+      .attr('role', 'img').attr('aria-label', 'Running total of projects designed and coordinated, building up year by year to ' + fInt(d3.sum(rows, (r) => r.total)));
+    el.replaceChildren(svg.node());
+    let run = 0;
+    const data = rows.map((r) => { const prev = run; run += r.total; return { ...r, prev, cum: run }; });
+    const x = d3.scaleBand().domain(data.map((r) => r.year)).range([0, width]).paddingInner(0.32).paddingOuter(0);
+    const y = d3.scaleLinear().domain([0, run]).range([height - m.bottom, m.top]);
+    const tip = tipFor(el);
+    const accent = css('--accent');
+    const g = svg.append('g').selectAll('g').data(data).join('g')
+      .on('pointermove', (ev, r) => tip.show([r.year + ' · +' + fInt(r.total) + ' this year', fInt(r.designed) + ' designed · ' + fInt(r.projects) + ' coordinated', fInt(r.cum) + ' in total'], ev))
+      .on('pointerleave', () => tip.hide());
+    const base = g.append('rect').attr('x', (r) => x(r.year)).attr('width', x.bandwidth())
+      .attr('fill', accent).attr('fill-opacity', 0.3).attr('y', (r) => y(r.prev)).attr('height', (r) => y(0) - y(r.prev));
+    const cap = g.append('rect').attr('x', (r) => x(r.year)).attr('width', x.bandwidth()).attr('rx', 3)
+      .attr('fill', accent).attr('y', (r) => y(r.cum)).attr('height', (r) => y(r.prev) - y(r.cum));
+    const years = svg.append('g').selectAll('text').data(data).join('text')
+      .attr('x', (r) => x(r.year) + x.bandwidth() / 2).attr('y', height - 8).attr('text-anchor', 'middle')
+      .text((r) => (width < 480 ? "'" + String(r.year).slice(2) : r.year));
+    const last = data[data.length - 1];
+    const total = svg.append('text').attr('class', 'val strong').attr('text-anchor', 'middle')
+      .attr('x', x(last.year) + x.bandwidth() / 2).attr('y', y(last.cum) - 8).text(fInt(last.cum));
+
+    if (climbPlayed || !motionOK() || !('IntersectionObserver' in window)) return;
+    // start state: nothing built yet
+    base.attr('y', y(0)).attr('height', 0);
+    cap.attr('y', (r) => y(r.prev)).attr('height', 0);
+    years.attr('opacity', 0.25);
+    total.attr('opacity', 0);
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      climbPlayed = true;
+      const step = 420, ease = d3.easeCubicOut;
+      base.transition().delay((r, i) => i * step).duration(260).ease(ease)
+        .attr('y', (r) => y(r.prev)).attr('height', (r) => y(0) - y(r.prev));
+      cap.transition().delay((r, i) => i * step + 200).duration(520).ease(ease)
+        .attr('y', (r) => y(r.cum)).attr('height', (r) => y(r.prev) - y(r.cum));
+      years.transition().delay((r, i) => i * step + 200).duration(300).attr('opacity', 1);
+      total.transition().delay(data.length * step + 300).duration(500).attr('opacity', 1);
+    }, { threshold: 0.5 });
+    io.observe(el);
+  }
+
+  function barList(el, rows, aria) {
+    const width = Math.max(260, el.clientWidth), barH = 28, gap = 12;
+    const svg = d3.create('svg').attr('role', 'img').attr('aria-label', aria);
+    el.replaceChildren(svg.node());
+    const probe = svg.append('g'); let maxL = 0;
+    rows.forEach((r) => { maxL = Math.max(maxL, probe.append('text').text(r.name).node().getComputedTextLength()); });
+    probe.remove();
+    const left = Math.min(maxL + 16, width * 0.45), right = 48, height = rows.length * (barH + gap);
+    svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.projects)]).range([0, width - left - right]);
+    const tip = tipFor(el);
+    const g = svg.selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${i * (barH + gap)})`);
+    g.append('text').attr('x', left - 14).attr('y', barH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.name)
+      .each(function (r) { let t = r.name; while (this.getComputedTextLength() > left - 16 && t.length > 3) { t = t.slice(0, -1); this.textContent = t + '…'; } });
+    g.append('rect').attr('x', left).attr('height', barH).attr('rx', 6).attr('width', (r) => Math.max(2, x(r.projects)))
+      .attr('fill', (r, i) => (i === 0 ? css('--accent') : css('--bar')))
+      .on('pointermove', (ev, r) => tip.show([r.name, fInt(r.projects) + ' projects', fInt(r.sqft) + ' sq ft'], ev))
+      .on('pointerleave', () => tip.hide());
+    g.append('text').attr('class', 'val').attr('x', (r) => left + x(r.projects) + 10).attr('y', barH / 2).attr('dy', '0.35em').text((r) => fInt(r.projects));
+  }
+
+
+  const R = { big: 13, mid: 8, small: 4.5 };
+  const LAKES = [['Lake Huron', -82.38, 44.35, 'start'], ['Georgian Bay', -80.75, 45.05], ['Lake Ontario', -78.45, 43.55], ['Lake Erie', -81.1, 42.68], ['Lake Simcoe', -79.2, 44.52]];
+  function drawMap(el, geo, places) {
+    const width = Math.max(300, el.clientWidth);
+    const frame = { type: 'Polygon', coordinates: [[[-82.45, 42.62], [-82.45, 45.6], [-77.9, 45.6], [-77.9, 42.62], [-82.45, 42.62]]] };
+    const proj = d3.geoMercator().fitWidth(width, frame);
+    const path = d3.geoPath(proj);
+    const [[, y0], [, y1]] = path.bounds(frame);
+    const height = Math.ceil(y1 - y0);
+    proj.translate([proj.translate()[0], proj.translate()[1] - y0]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${width} ${height}`)
+      .attr('role', 'img').attr('aria-label', 'Map of southern Ontario with a marker for each town or city, sized by number of projects');
+    const defs = svg.append('defs');
+    defs.append('clipPath').attr('id', 'mapclip').append('rect').attr('width', width).attr('height', height).attr('rx', 16);
+    const g = svg.append('g').attr('clip-path', 'url(#mapclip)');
+    g.append('rect').attr('width', width).attr('height', height).attr('fill', 'var(--water)');
+    const kinds = { canada: 'land', us: 'us', lake: 'lake' };
+    g.selectAll('path').data(geo.features).join('path').attr('class', (f) => kinds[f.properties.kind]).attr('d', path);
+    const small = width < 560;
+    g.selectAll('text.lake-name').data(small ? LAKES.filter((l) => l[0] !== 'Lake Simcoe') : LAKES).join('text').attr('class', 'lake-name')
+      .attr('text-anchor', (l) => l[3] || 'middle').attr('x', (l) => proj([l[1], l[2]])[0]).attr('y', (l) => proj([l[1], l[2]])[1]).text((l) => l[0]);
+    const order = { small: 0, mid: 1, big: 2 };
+    const sorted = [...places].sort((a, b) => order[a.size] - order[b.size]);
+    const k = small ? 0.75 : 1;
+    g.selectAll('circle').data(sorted).join('circle').attr('class', (p) => 'pin ' + p.size)
+      .attr('cx', (p) => proj([p.lon, p.lat])[0]).attr('cy', (p) => proj([p.lon, p.lat])[1]).attr('r', (p) => R[p.size] * k);
+    const shown = places.filter((p) => p.label && (!small || p.size === 'big'));
+    const lab = (p) => (small && p.label_sm ? p.label_sm : p.label);
+    g.selectAll('text.label').data(shown).join('text').attr('class', (p) => 'label ' + p.size)
+      .attr('x', (p) => proj([p.lon, p.lat])[0] + lab(p)[0] * k).attr('y', (p) => proj([p.lon, p.lat])[1] + lab(p)[1] * k)
+      .attr('text-anchor', (p) => lab(p)[2]).text((p) => p.name);
+    el.replaceChildren(svg.node());
+    const rest = places.filter((p) => !shown.includes(p)).map((p) => p.name).sort();
+    text('also', rest.length ? 'Also: ' + rest.join(', ') + '.' : '');
+  }
+
+  function render(data, geo) {
+    const t = data.totals;
+    document.querySelectorAll('[data-k]').forEach((el) => {
+      const v = t[el.dataset.k];
+      if (v != null) el.textContent = (fmt[el.dataset.f] || String)(v);
+    });
+    document.getElementById('builder-list').replaceChildren(...data.builders.map((n) => {
+      const li = document.createElement('li'); li.textContent = n; return li;
+    }));
+    text('updated', fDate(data.updated));
+
+    text('range-min', fInt(data.range.min));
+    text('range-max', fInt(data.range.max));
+    const labels = { Single: 'Singles', Semi: 'Semis', Townhouse: 'Townhouses', 'Mid-Rise': 'Mid-rise' };
+    const topShare = d3.max(data.by_category, (c) => c.share);
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const row = (k, v) => { const r = el('div', 'row'); r.append(el('span', null, k), el('b', null, v)); return r; };
+    document.getElementById('types-grid').replaceChildren(...data.by_category.map((c) => {
+      const card = el('div', 'card');
+      card.append(el('div', 'n', fInt(c.projects)), el('div', 't', labels[c.name] || c.name));
+      card.append(row('Models designed', fInt(c.models)));
+      card.append(row('Size', c.min_sqft === c.max_sqft ? fInt(c.min_sqft) + ' sq ft' : fInt(c.min_sqft) + '–' + fInt(c.max_sqft) + ' sq ft'));
+      card.append(row('Storeys', c.storeys));
+      return card;
+    }));
+
+    const split = document.getElementById('split');
+    const bar = el('div', 'bar'), keys = el('div', 'keys');
+    data.by_category.forEach((c) => {
+      const top = c.share === topShare ? 'top' : null;
+      const seg = el('i', top); seg.style.flex = c.share + ' 1 0'; seg.title = (labels[c.name] || c.name) + ' · ' + c.share + '%';
+      bar.append(seg);
+      const k = el('span'); k.append(el('i', 'sw' + (top ? ' top' : '')), el('span', null, labels[c.name] || c.name), el('b', null, c.share + '%'));
+      keys.append(k);
+    });
+    split.replaceChildren(bar, keys);
+    split.setAttribute('aria-label', 'Share of square feet: ' + data.by_category.map((c) => (labels[c.name] || c.name) + ' ' + c.share + '%').join(', '));
+
+    const draw = () => {
+      const pl = document.getElementById('proj-line'), cy = document.getElementById('chart-year');
+      if (pl && cy) { cy.style.maxWidth = ''; const r = document.createRange(); r.selectNodeContents(pl); cy.style.maxWidth = Math.ceil(r.getBoundingClientRect().width) + 'px'; }
+      yearChart(document.getElementById('chart-year'), data.by_year);
+      if (geo) drawMap(document.getElementById('map'), geo, data.places);
+    };
+    draw();
+    let w = window.innerWidth;
+    window.addEventListener('resize', () => { if (window.innerWidth !== w) { w = window.innerWidth; draw(); } });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  }
+
+  const main = document.getElementById('main');
+  if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+    main.classList.add('anim');
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.2 });
+    document.querySelectorAll('section').forEach((s) => io.observe(s));
+  }
+
+  const load = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  Promise.all([load('data.json'), load('map.json').catch(() => null)])
+    .then(([data, geo]) => render(data, geo))
+    .catch(() => { text('updated', 'unavailable (data.json could not be loaded)'); });
+})();
+</script>
+
+<script>
+/* What I built: one tab per housing type. To add a model, put its viewer in a folder
+   (e.g. house-b/) and set `src` and `note` on its entry below. */
+(() => {
+  const MODELS = [
+    { name: 'Bungalow',                     src: 'models/bungalow-a/',  note: '908 framing parts · under 1 MB' },
+    { name: 'Bungaloft',                    src: 'models/bungaloft-a/', note: '2,202 framing parts · about 1.5 MB' },
+    { name: 'Single-Detached House',        src: 'models/single-a/',    note: '2,789 framing parts · about 2 MB' },
+    { name: 'Semi-Detached House',          src: 'models/semi-a/',      note: '2,689 framing parts · about 2 MB' },
+    { name: 'Street Townhouse',             src: 'models/street-a/', note: '8,946 framing parts · about 6 MB' },
+    { name: 'Stacked Townhouse',            src: 'models/stacked-a/', note: '15,796 framing parts · about 10 MB' },
+    { name: 'Back-to-Back Townhouse',       src: 'models/back-to-back-a/', note: '17,960 framing parts · about 12 MB' },
+    { name: 'Rear-Lane Townhouse',          src: 'models/rear-lane-a/', note: '13,428 framing parts · about 9 MB' },
+    { name: 'Six-Storey Mid-Rise Building', src: 'models/midrise-a/', note: '22,327 framing parts · about 15 MB' },
+  ];
+  const tabs = document.getElementById('model-tabs'), viewer = document.getElementById('viewer');
+  const link = document.getElementById('viewer-link');
+  document.getElementById('model-count').textContent = MODELS.filter((m) => m.src).length;   // count stays right as models are added
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+  const items = MODELS.map((m, i) => {
+    const tab = mk('button', 'tab', m.name);
+    tab.type = 'button'; tab.role = 'tab'; tab.id = 'tab-' + i;
+    const pane = mk('div', 'pane'); pane.role = 'tabpanel'; pane.setAttribute('aria-labelledby', tab.id);
+    if (m.src) {
+      const go = mk('button', 'launch'); go.type = 'button';
+      go.append(mk('span', 'btn', 'View in 3D'), mk('small', null, m.note || ''));
+      go.onclick = () => {            // load once; the iframe then stays alive when switching tabs
+        const f = mk('iframe'); f.src = m.src; f.title = m.name + ', 3D framing model'; f.allowFullscreen = true;
+        go.replaceWith(f);
+      };
+      pane.append(go);
+    } else {
+      const soon = mk('div', 'soon'); soon.append(mk('b', null, m.name), mk('small', null, 'Model coming soon'));
+      pane.append(soon);
+    }
+    tabs.append(tab); viewer.append(pane);
+    tab.onclick = () => select(i);
+    return { m, tab, pane };
+  });
+
+  function select(i, focus) {
+    items.forEach((it, j) => {
+      const on = i === j;
+      it.tab.setAttribute('aria-selected', on); it.tab.tabIndex = on ? 0 : -1;
+      it.pane.classList.toggle('on', on);
+    });
+    const { m, tab } = items[i];
+    link.hidden = !m.src; if (m.src) link.href = m.src;
+    if (focus) tab.focus();
+  }
+  tabs.addEventListener('keydown', (e) => {   // arrow keys move between tabs
+    const cur = items.findIndex((it) => it.tab.getAttribute('aria-selected') === 'true');
+    const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (n) { e.preventDefault(); select((cur + n + items.length) % items.length, true); }
+  });
+  select(MODELS.findIndex((m) => m.src));   // open on the first type that has a model
+})();
+</script>
+</body>
+</html>
