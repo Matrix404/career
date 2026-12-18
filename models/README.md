@@ -17,8 +17,10 @@ All dimensions are in inches to the nearest 1/16".
   end shows (the Sheathing button turns them off; small wraps inside openings are left out).
   Colours: everything framed for a window or door, king stud to king stud (headers, sills, jacks, cripples, flat
   studs and fillers), is violet; straight built-up studs (two or more upright members
-  touching side by side) are sea-green (#6cc4a4), and L-corners (a pack with a stud turned flat against one on
+  touching side by side) are light green (#a8e08f), and L-corners (a pack with a stud turned flat against one on
   edge) are terracotta (#e07b5f); cut-list rows split by colour so each swatch matches the drawing.
+  The 3D model uses the same colours (computed once at load by colourWalls() in panel.js), and clicking a part
+  names its group: Window/door component, Built-up stud or L-corner stud.
 - Floors and roof decks: plan with sheathing as sheet outlines (one diagonal per sheet), overall length and width,
   and running dimensions to members across the deck (below) and along it (right).
 - Cut list: mark, qty, part, size (nominal lumber where standard), length, grade, grouped by identical pieces.

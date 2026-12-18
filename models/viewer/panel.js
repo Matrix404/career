@@ -12,12 +12,12 @@ const ROLE_NAME = { Stud: "Stud", Plate: "Plate", Header: "Header", Sill: "Sill"
 const ORDER = ["Bottom plate", "Top plate", "Plate", "End stud", "Stud", "King stud", "Jack stud", "Header", "Transom", "Sill",
   "Cripple above opening", "Cripple below opening", "Blocking", "Brace", "Filler", "Post", "Beam", "Member", "Joist",
   "Rim board", "Sheathing", "Opening wrap"];
-const OPENING_COLOR = "#bfaaff", MULTI_COLOR = "#6cc4a4", L_COLOR = "#e07b5f";   // window/door framing (as in 3D), built-up studs, L-corners
+const OPENING_COLOR = "#bfaaff", MULTI_COLOR = "#a8e08f", L_COLOR = "#e07b5f";   // window/door framing (as in 3D), built-up studs, L-corners
 const NOM_T = { 38: "2", 64: "3", 89: "4" }, NOM_D = { 64: "3", 89: "4", 140: "6", 184: "8", 235: "10", 286: "12" };
 
 function partName(p) {
   const i = p.info;
-  if (i.title === "Window/door component") return i.type;
+  if (i.isComp) return i.type;
   if (p.group === "Decking" && i.role === "Stud") return "Member";
   return TYPE_NAME[i.type] || ROLE_NAME[i.role] || i.role;
 }
@@ -166,13 +166,9 @@ function runStarts(spans) {
   return out;
 }
 
-function render() {
-  const [storey, group, panel] = current.split("/");
-  const isWall = group === "Walls";
-  const ps = allParts.filter(p => p.verts && p.storey === storey && p.group === group && p.panel === panel);
-  const idx = order.indexOf(current);
-  sheet.querySelector(".sh-prev").disabled = sheet.querySelector(".sh-next").disabled = order.length < 2;
-  if (!ps.length) return;
+// Measure one panel in its own 2D frame (mm) and work out the drawing colours.
+// Shared by the drawing and by colourWalls(), so the 3D model and the drawings always agree.
+function analyse(ps, isWall) {
   const ax = panelAxes(ps.filter(p => p.info.role !== "Opening"), isWall);
 
   // project every part to 2D (mm) and measure it
@@ -210,6 +206,7 @@ function render() {
   // drawing colours (walls): one violet for everything framed for a window or door, from king stud to king stud,
   // and one colour for built-up studs, i.e. two or more upright members touching side by side (L-corners included)
   if (isWall) {
+    for (const m of frame) if (m.p.info.isComp) m.fill = OPENING_COLOR;   // king/jack/header/sill/... by type
     for (const o of openings) {
       const kings = frame.filter(m => m.vertical && m.name === "King stud");
       const lk = kings.filter(m => m.b.x1 <= o.rso.x0 + 2).sort((a, b) => b.b.x1 - a.b.x1)[0];
@@ -230,10 +227,39 @@ function render() {
     const flat = m => m.b.x1 - m.b.x0 > m.thick * 1.5, edge = m => m.thick > (m.b.x1 - m.b.x0) * 1.5;
     for (const g of groups.values()) {
       if (g.length < 2) continue;
-      const c = g.some(flat) && g.some(edge) ? L_COLOR : MULTI_COLOR;
-      for (const m of g) if (m.fill !== OPENING_COLOR) m.fill = c;
+      // a pack that includes any window/door member belongs to that opening's assembly: all violet
+      const c = g.some(m => m.fill === OPENING_COLOR) ? OPENING_COLOR : g.some(flat) && g.some(edge) ? L_COLOR : MULTI_COLOR;
+      for (const m of g) m.fill = c;
     }
   }
+  return { items, frame, openings, sheathing, F, W, H };
+}
+
+// Colour every wall part in the 3D model the way the drawings do: returns { part: hex } for parts that change.
+export function colourWalls(parts) {
+  const byPanel = new Map();
+  for (const p of parts) if (p.verts && p.group === "Walls") {
+    const k = `${p.storey}/${p.panel}`;
+    if (!byPanel.has(k)) byPanel.set(k, []);
+    byPanel.get(k).push(p);
+  }
+  const out = new Map();
+  for (const ps of byPanel.values()) {
+    const { frame } = analyse(ps, true);
+    for (const it of frame) if (it.fill) out.set(it.p, it.fill);
+  }
+  return out;
+}
+export const PANEL_COLOURS = { opening: OPENING_COLOR, multi: MULTI_COLOR, l: L_COLOR };
+
+function render() {
+  const [storey, group, panel] = current.split("/");
+  const isWall = group === "Walls";
+  const ps = allParts.filter(p => p.verts && p.storey === storey && p.group === group && p.panel === panel);
+  const idx = order.indexOf(current);
+  sheet.querySelector(".sh-prev").disabled = sheet.querySelector(".sh-next").disabled = order.length < 2;
+  if (!ps.length) return;
+  const { items, frame, openings, sheathing, F, W, H } = analyse(ps, isWall);
 
   // cut list: same name, section, grade and length = one mark
   const rows = new Map();

@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { initPanels, openPanel } from "./panel.js";
+import { initPanels, openPanel, colourWalls, PANEL_COLOURS } from "./panel.js";
 
 const MODEL = "house.glb";
 // Layers: model-wide on/off switches. Steel and concrete are only here (not in the tree).
@@ -193,7 +193,7 @@ new GLTFLoader().load(MODEL, gltf => {
     const part = { color: comp ? COMPONENT_COLOR.clone() : o.material.color.clone(), box: geo.boundingBox.clone(), storey, group, panel, keys,
                    verts: panel && (group === "Walls" || group === "Decking") ? geo.attributes.position.array.slice() : null,   // for panel drawings
                    layer: layerOf[role], visible: true,
-                   info: { role, title: comp ? "Window/door component" : role, panel, group, type: comp || type, grade, length, id } };
+                   info: { role, title: comp ? "Window/door component" : role, isComp: !!comp, panel, group, type: comp || type, grade, length, id } };
     parts.push(part);
     if (!byMat.has(o.material)) byMat.set(o.material, []);
     byMat.get(o.material).push({ geo, part });
@@ -221,6 +221,13 @@ new GLTFLoader().load(MODEL, gltf => {
   buildTree();
   buildLayers();
   initPanels(parts, panelOrder);
+  // colour wall framing the way the panel drawings do: whole window/door assemblies violet,
+  // built-up studs light green, L-corners terracotta (rules live in panel.js)
+  const TITLE = { [PANEL_COLOURS.opening]: "Window/door component", [PANEL_COLOURS.multi]: "Built-up stud", [PANEL_COLOURS.l]: "L-corner stud" };
+  for (const [p, hex] of colourWalls(parts)) {
+    p.color = new THREE.Color(hex); p.batch.setColorAt(p.iid, p.color);
+    p.info.title = TITLE[hex] || p.info.title;
+  }
   applyVisibility(); frame();
   document.getElementById("loading").remove();
   window.__modelReady = { parts: parts.length, storeys: [...storeys], batches: byMat.size };   // used by automated test
