@@ -4,6 +4,26 @@ One folder per model, each a three.js viewer built from an hsbCAD IFC export.
 The viewer's Model panel mirrors the hsbCAD model explorer: storey > Decking / Walls > panel,
 each with a show/hide dot. A Layers section switches Openings, Sheathing, Steel Components and Concrete on or off for the whole model. Hover a row to highlight it; click a panel name to zoom to it.
 Window and door framing (king studs, jack studs, headers, sills, transoms and cripples) is drawn in one light violet (#BFAAFF). This is done in `viewer.js` from each part's hsbCAD beam type, so no model needs rebuilding.
+
+Panel drawings (`viewer/panel.js`): every wall and floor panel can be opened as a simplified drawing, from the
+drawing icon on its row in the Model tree or the "Panel drawing" button after clicking one of its parts.
+All dimensions are in inches to the nearest 1/16".
+- Walls: elevation seen from the sheathing side, with mark letters on every member, overall height and an inner
+  height chain at opening heads/sills, a dashed squaring diagonal with its length at the top right, and each rough
+  opening as Head / RSO / Sill text, the RSO measured from the framing (jack stud inner faces, sill top to header underside). Below it, a bottom-up view
+  of the wall: members sitting on the bottom plate are crossed (X), others (e.g. cripples above a header) slashed,
+  with running dimensions from 0 to the start of each stud group, every RSO edge and the panel end.
+  Sheathing on the sheathed face is drawn as dashed sheet outlines over the framing, so every joint and sheet
+  end shows (the Sheathing button turns them off; small wraps inside openings are left out).
+  Colours: everything framed for a window or door, king stud to king stud (headers, sills, jacks, cripples, flat
+  studs and fillers), is violet; straight built-up studs (two or more upright members
+  touching side by side) are sea-green (#6cc4a4), and L-corners (a pack with a stud turned flat against one on
+  edge) are terracotta (#e07b5f); cut-list rows split by colour so each swatch matches the drawing.
+- Floors and roof decks: plan with sheathing as sheet outlines (one diagonal per sheet), overall length and width,
+  and running dimensions to members across the deck (below) and along it (right).
+- Cut list: mark, qty, part, size (nominal lumber where standard), length, grade, grouped by identical pieces.
+The arrows step through panels in tree order; Print prints just the sheet. Everything is generated from the
+model geometry in the browser, no drawing files are used, and the sheet says it is not a construction document.
 All viewers share `lib/` (three.js r170, MIT licence).
 For speed the viewer draws parts in batches, one per material (about 15 draw calls even for a 13,000-part model),
 and only redraws when the view or a toggle changes.

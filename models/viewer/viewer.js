@@ -8,6 +8,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { initPanels, openPanel } from "./panel.js";
 
 const MODEL = "house.glb";
 // Layers: model-wide on/off switches. Steel and concrete are only here (not in the tree).
@@ -85,12 +86,14 @@ function refreshBulbs() {
     n.row.classList.toggle("dim", offSelf);
   }
 }
-function addNode(ul, key, label, count, depth, hasKids) {
+function addNode(ul, key, label, count, depth, hasKids, drawing) {
   const li = document.createElement("li");
   if (depth > 0) li.className = "shut";
   li.innerHTML = `<div class="row"><span class="tw ${hasKids ? "" : "leaf"}">&#9654;</span>` +
-    `<button class="bulb" title="Show / hide" aria-label="Show / hide"></button><span class="lbl"></span><span class="n">${count}</span></div>`;
+    `<button class="bulb" title="Show / hide" aria-label="Show / hide"></button><span class="lbl"></span>` +
+    (drawing ? `<button class="dwg" title="Panel drawing" aria-label="Panel drawing"></button>` : "") + `<span class="n">${count}</span></div>`;
   const row = li.firstChild, bulb = row.querySelector(".bulb");
+  if (drawing) row.querySelector(".dwg").onclick = () => openPanel(key);
   row.querySelector(".lbl").textContent = label;
   const toggle = () => li.classList.toggle("shut");
   row.querySelector(".tw").onclick = toggle;
@@ -117,6 +120,7 @@ function buildLayers() {
     box.appendChild(row);
   }
 }
+const panelOrder = [];   // wall and floor panels in tree order, for stepping through drawings
 function buildTree() {
   const t = {};
   for (const p of parts) if (!isSteel(p.info.role)) (((t[p.storey] ??= {})[p.group] ??= {})[p.panel] ??= []).push(p);
@@ -130,7 +134,11 @@ function buildTree() {
     for (const g of Object.keys(t[s]).sort()) {
       const panels = Object.keys(t[s][g]).filter(Boolean).sort(natural);
       const gUl = addNode(sUl, `${s}/${g}`, g, n(t[s][g]), 1, panels.length > 0);
-      for (const pn of panels) addNode(gUl, `${s}/${g}/${pn}`, pn, t[s][g][pn].length, 2, false);
+      for (const pn of panels) {
+        const drawing = g === "Walls" || g === "Decking";
+        addNode(gUl, `${s}/${g}/${pn}`, pn, t[s][g][pn].length, 2, false, drawing);
+        if (drawing) panelOrder.push(`${s}/${g}/${pn}`);
+      }
     }
   }
 }
@@ -183,6 +191,7 @@ new GLTFLoader().load(MODEL, gltf => {
     geo.computeBoundingBox();
     const comp = group === "Walls" && COMPONENT[type];
     const part = { color: comp ? COMPONENT_COLOR.clone() : o.material.color.clone(), box: geo.boundingBox.clone(), storey, group, panel, keys,
+                   verts: panel && (group === "Walls" || group === "Decking") ? geo.attributes.position.array.slice() : null,   // for panel drawings
                    layer: layerOf[role], visible: true,
                    info: { role, title: comp ? "Window/door component" : role, panel, group, type: comp || type, grade, length, id } };
     parts.push(part);
@@ -211,6 +220,7 @@ new GLTFLoader().load(MODEL, gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
   buildTree();
   buildLayers();
+  initPanels(parts, panelOrder);
   applyVisibility(); frame();
   document.getElementById("loading").remove();
   window.__modelReady = { parts: parts.length, storeys: [...storeys], batches: byMat.size };   // used by automated test
@@ -239,6 +249,11 @@ renderer.domElement.addEventListener("pointerup", e => {
   const rows = [["Panel", p.panel ? `${p.panel} (${p.group})` : p.group], ["Type", p.type], ["Grade", p.grade], ["Length", p.length ? p.length + " mm" : ""], ["IFC id", "#" + p.id]]
     .filter(r => r[1]).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
   box.innerHTML = `<b>${p.title || p.role}</b><table>${rows}</table>`;
+  if (selected.verts) {   // wall and floor parts: open their panel's drawing
+    const b = document.createElement("button"); b.className = "dwg-open"; b.textContent = "Panel drawing";
+    b.onclick = () => openPanel(`${selected.storey}/${selected.group}/${selected.panel}`);
+    box.appendChild(b);
+  }
   box.style.display = "block";
 });
 

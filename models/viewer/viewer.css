@@ -34,3 +34,69 @@
   #loading { top: 50%; left: 50%; transform: translate(-50%, -50%); }
   #hint { bottom: 12px; right: 12px; font-size: 12px; color: #556; }
   @media (max-width: 600px) { #controls { width: 190px; font-size: 13px; } #hint { display: none; } }
+
+/* --- panel drawing (panel.js) --- */
+  .row .dwg { width: 18px; height: 18px; flex: none; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; opacity: .45; display: grid; place-items: center; }
+  .row .dwg::after { content: ""; width: 10px; height: 12px; border: 1.5px solid #556; border-radius: 2px;
+    background: linear-gradient(#556, #556) 2px 3px / 6px 1.5px no-repeat, linear-gradient(#556, #556) 2px 6px / 6px 1.5px no-repeat; }
+  .row:hover .dwg, .row .dwg:focus-visible { opacity: 1; }
+  @media (hover: none) { .row .dwg { opacity: .8; } }
+  #info .dwg-open { margin-top: 8px; font-weight: 600; border-color: var(--dot); }
+  #sheet { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; background: #fbfaf6; color: #222; }
+  #sheet.open { display: flex; }
+  #sheet button { width: auto; margin: 0; padding: 5px 10px; font-size: 13px; }
+  #sheet button.on { background: var(--dot); border-color: var(--dot); }
+  #sheet button:disabled { opacity: .35; cursor: default; }
+  .sh-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #e3e0d6; flex-wrap: wrap; }
+  .sh-title b { display: block; font-size: 16px; }
+  .sh-title span { color: #667; font-size: 13px; }
+  .sh-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sh-tools .sh-close { font-size: 18px; line-height: 1; padding: 3px 10px; }
+  .sh-body { flex: 1; min-height: 0; display: flex; }
+  .sh-draw { flex: 1; min-width: 0; position: relative; }
+  .sh-draw svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sh-list { width: 400px; flex: none; overflow: auto; border-left: 1px solid #e3e0d6; padding: 8px 12px; font-size: 12.5px; }
+  .sh-list table { width: 100%; border-collapse: collapse; }
+  .sh-list th { text-align: left; color: #667; font-weight: 600; padding: 4px 6px 4px 0; border-bottom: 1px solid #e3e0d6; position: sticky; top: -8px; background: #fbfaf6; }
+  .sh-list td { padding: 3px 6px 3px 0; border-bottom: 1px solid #efece4; vertical-align: top; }
+  .sh-list td:first-child { white-space: nowrap; font-weight: 600; }
+  .sh-list td:nth-child(n+4) { white-space: nowrap; }
+  .sh-list td i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; box-shadow: inset 0 0 0 1px #0003; }
+  .sh-list tfoot td { color: #667; border: 0; padding-top: 6px; }
+  .sh-list tr.hl td { background: #ffe9bf; }
+  .sh-note { margin: 0; padding: 8px 16px; font-size: 12px; color: #778; border-top: 1px solid #e3e0d6; }
+  #sheet .m { stroke: #3a3a3a; stroke-width: .8px; vector-effect: non-scaling-stroke; }
+  #sheet .m.sh { fill-opacity: .35; stroke: #8a8a8a; stroke-dasharray: 4 3; }
+  #sheet .m.hl { fill: #00c8ff; }
+  #sheet .op { fill: none; stroke: #444; stroke-width: .8px; vector-effect: non-scaling-stroke; }
+  #sheet .ol { fill: #222; text-anchor: middle; paint-order: stroke; stroke: #fbfaf6; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+  #sheet .mk { fill: #333; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #fbfaf6; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+  #sheet .so { fill: none; stroke: #9a9a9a; stroke-width: .7px; vector-effect: non-scaling-stroke; }
+  #sheet .so.hl { fill: #00c8ff33; }
+  #sheet .sw { fill: none; stroke: #2b5d8a; stroke-width: 1.1px; stroke-dasharray: 7 4; vector-effect: non-scaling-stroke; }
+  #sheet .sw.hl { fill: #00c8ff33; }
+  #sheet .so-d { stroke: #b8b8b8; stroke-width: .6px; vector-effect: non-scaling-stroke; pointer-events: none; }
+  #sheet .dg { stroke: #666; stroke-width: .7px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+  #sheet .pl { fill: none; stroke: #c98a3a; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  #sheet .x { stroke: #555; stroke-width: .6px; vector-effect: non-scaling-stroke; pointer-events: none; }
+  #sheet .ld { fill: none; stroke: #556; stroke-width: .7px; vector-effect: non-scaling-stroke; }
+  #sheet .od { fill: #334; text-anchor: end; }
+  #sheet .od-r { text-anchor: start; }
+  #sheet .dl, #sheet .dt { stroke: #556; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  #sheet .dt { stroke-width: 1.4px; }
+  #sheet .de { stroke: #99a; stroke-width: .6px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+  #sheet .dx { fill: #334; text-anchor: middle; }
+  @media (max-width: 760px) {
+    .sh-body { flex-direction: column; }
+    .sh-draw { flex: none; height: 42vh; }
+    .sh-list { width: auto; flex: 1; border-left: 0; border-top: 1px solid #e3e0d6; }
+  }
+  @media print {
+    html, body { overflow: visible; height: auto; }
+    body > *:not(#sheet) { display: none !important; }
+    #sheet { position: static; }
+    .sh-tools { display: none; }
+    .sh-body { display: block; }
+    .sh-draw { height: 60vh; }
+    .sh-list { width: auto; border: 0; overflow: visible; }
+  }
