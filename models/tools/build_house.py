@@ -7,7 +7,8 @@ Usage: python3 build_house.py input.ifc output.glb
 - drops DummyBeam and TSL-generated helper geometry (e.g. BP_WALL_LIFT_DRILLS)
 - keeps every panel in its real position; recentres the house, floor at y=0
 - re-centres each window/door opening inside its host wall's framing
-- names every node  "<storey>|<layer>|<panel>|<beam type>|<grade>|<length mm>|<ifc id>|<group>"
+- names every node  "<storey>|<layer>|<panel>|<beam type>|<grade>|<length mm>|<part no>|<group>"
+  (part no is a plain running number that only keeps names unique; IFC ids are not written to the model)
   (group = Walls / Decking / Steel Elements / Concrete, as in the hsbCAD model tree)
 - loose square vertical members (not 89x89) = square HSS steel columns, drawn as hollow tubes
 - loose members with no panel, grade or material = concrete (slabs, walls, cores) -> 'Concrete' layer
@@ -253,6 +254,7 @@ mats = {r: PBRMaterial(name=r, baseColorFactor=c, metallicFactor=0.0, roughnessF
         for r, c in COLORS.items()}
 scene = trimesh.Scene()
 summary = collections.Counter()
+part_no = 0
 for p in parts:
     m = trimesh.Trimesh(p["v"] @ TO_YUP[:3, :3].T + shift, p["t"], process=True)
     m.visual = trimesh.visual.TextureVisuals(material=mats[p["role"]])
@@ -262,7 +264,8 @@ for p in parts:
     try: length = f"{float(length):.0f}"
     except (TypeError, ValueError): length = ""
     bt = d.get("Beam type") or ("Opening" if p["role"] == "Opening" else p["e"].is_a())
-    name = "|".join([lvl, p["role"], p["panel"], bt, d.get("Grade", ""), length, str(p["e"].id()), group_of(p["e"], p["role"])])
+    part_no += 1
+    name = "|".join([lvl, p["role"], p["panel"], bt, d.get("Grade", ""), length, str(part_no), group_of(p["e"], p["role"])])
     scene.add_geometry(m, node_name=name, geom_name=name)
     summary[(lvl, group_of(p["e"], p["role"]))] += 1
 

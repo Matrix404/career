@@ -170,12 +170,12 @@ new GLTFLoader().load(MODEL, gltf => {
     : /^[A-Z]-?[A-Z]?[FB]\d|^[FB]D?\d/.test(panel) ? "Decking" : panel ? "Walls" : "Other";   // fallback for older house.glb files
   gltf.scene.traverse(o => {
     if (!o.isMesh) return;
-    // node name: storey|role|panel|beam type|grade|length mm|ifc id|group
+    // node name: storey|role|panel|beam type|grade|length mm|part number|group  (part number only keeps names unique)
     // three.js sanitises o.name (spaces, dots, slashes), so read the original glTF node name
     const nameOf = obj => { const a = gltf.parser.associations.get(obj);
       return a && a.nodes !== undefined ? gltf.parser.json.nodes[a.nodes].name : null; };
     const name = nameOf(o) || nameOf(o.parent) || o.name || "";
-    const [storey, role, panel, type, grade, length, id, grp] = name.split("|");
+    const [storey, role, panel, type, grade, length, , grp] = name.split("|");
     if (!role) return;
     storeys.add(storey);
     const group = grp || panelGroup(panel, role);
@@ -193,7 +193,7 @@ new GLTFLoader().load(MODEL, gltf => {
     const part = { color: comp ? COMPONENT_COLOR.clone() : o.material.color.clone(), box: geo.boundingBox.clone(), storey, group, panel, keys,
                    verts: panel && (group === "Walls" || group === "Decking") ? geo.attributes.position.array.slice() : null,   // for panel drawings
                    layer: layerOf[role], visible: true,
-                   info: { role, title: comp ? "Window/door component" : role, isComp: !!comp, panel, group, type: comp || type, grade, length, id } };
+                   info: { role, title: comp ? "Window/door component" : role, isComp: !!comp, panel, group, type: comp || type, grade, length } };
     parts.push(part);
     if (!byMat.has(o.material)) byMat.set(o.material, []);
     byMat.get(o.material).push({ geo, part });
@@ -253,7 +253,7 @@ renderer.domElement.addEventListener("pointerup", e => {
   selected = parts.find(q => q.batch === hit.object && q.iid === hit.batchId);
   tint(selected, true); redraw();
   const p = selected.info;
-  const rows = [["Panel", p.panel ? `${p.panel} (${p.group})` : p.group], ["Type", p.type], ["Grade", p.grade], ["Length", p.length ? p.length + " mm" : ""], ["IFC id", "#" + p.id]]
+  const rows = [["Panel", p.panel ? `${p.panel} (${p.group})` : p.group], ["Type", p.type], ["Grade", p.grade], ["Length", p.length ? p.length + " mm" : ""]]
     .filter(r => r[1]).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
   box.innerHTML = `<b>${p.title || p.role}</b><table>${rows}</table>`;
   if (selected.verts) {   // wall and floor parts: open their panel's drawing
