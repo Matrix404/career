@@ -398,13 +398,13 @@
       const v = t[el.dataset.k];
       if (v != null) el.textContent = (fmt[el.dataset.f] || String)(v);
     });
-    // short name in the box (generic words dropped, e.g. "Mattamy Homes" -> "Mattamy"), full name on hover / tap
-    const GENERIC = /^(homes|residential|developments|custom|for|humanity|gta)$/i;
+    // short name in the box (generic words dropped, e.g. "Mattamy Homes" -> "Mattamy"); every box shows its full name on hover / tap
+    const GENERIC = /^(homes|residential|developments|custom|for|humanity|gta|group|communities)$/i;
     const short = (n) => n.split(' ').filter((w) => !GENERIC.test(w)).join(' ') || n;
     document.getElementById('builder-list').replaceChildren(...data.builders.map((n) => {
       const li = document.createElement('li'), s = short(n);
       li.textContent = s;
-      if (s !== n) { li.dataset.full = n; li.tabIndex = 0; li.setAttribute('aria-label', n); }
+      li.dataset.full = n; li.tabIndex = 0; li.setAttribute('aria-label', n);
       return li;
     }));
     text('updated', fDate(data.updated));
