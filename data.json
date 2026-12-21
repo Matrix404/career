@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-09",
+  "updated": "2026-12-21",
   "totals": {
     "projects": 448,
     "sqft": 1953627,
-    "builders": 19,
+    "builders": 20,
     "developments": 34,
     "locations": 21,
     "first_year": 2017,
@@ -11,8 +11,7 @@
     "peak_year": 2021,
     "peak_sqft": 315088,
     "designed": 284,
-    "combined": 732,
-    "all_builders": 20
+    "combined": 732
   },
   "by_year": [
     {
