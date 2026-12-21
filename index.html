@@ -291,7 +291,7 @@
   function yearChart(el, rows) {
     const width = Math.max(280, el.clientWidth), height = width < 480 ? 300 : 340, m = { top: 26, bottom: 30 };
     const svg = d3.create('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('height', height)
-      .attr('role', 'img').attr('aria-label', 'Running total of projects designed and coordinated, building up year by year to ' + fInt(d3.sum(rows, (r) => r.total)));
+      .attr('role', 'img').attr('aria-label', 'Running total of projects designed and released, building up year by year to ' + fInt(d3.sum(rows, (r) => r.total)));
     el.replaceChildren(svg.node());
     let run = 0;
     const data = rows.map((r) => { const prev = run; run += r.total; return { ...r, prev, cum: run }; });
@@ -300,7 +300,7 @@
     const tip = tipFor(el);
     const accent = css('--accent');
     const g = svg.append('g').selectAll('g').data(data).join('g')
-      .on('pointermove', (ev, r) => tip.show([r.year + ' · +' + fInt(r.total) + ' this year', fInt(r.designed) + ' designed · ' + fInt(r.projects) + ' coordinated', fInt(r.cum) + ' in total'], ev))
+      .on('pointermove', (ev, r) => tip.show([r.year + ' · +' + fInt(r.total) + ' this year', fInt(r.designed) + ' designed · ' + fInt(r.projects) + ' released', fInt(r.cum) + ' in total'], ev))
       .on('pointerleave', () => tip.hide());
     const base = g.append('rect').attr('x', (r) => x(r.year)).attr('width', x.bandwidth())
       .attr('fill', accent).attr('fill-opacity', 0.3).attr('y', (r) => y(r.prev)).attr('height', (r) => y(0) - y(r.prev));
